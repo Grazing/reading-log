@@ -670,6 +670,73 @@ def sync_book_progress(book_id: str) -> dict:
     return {"ok": True, "progress": book.get("progress"), "book": book}
 
 
+def sync_book_read_status(book_id: str) -> dict:
+    """Clear the manual 在读/读完/弃读 lock and pull this book's WeRead status.
+
+    The lock is cleared even when WeRead cannot be reached, so the book is not
+    stuck on a hand-picked status. A successful pull writes WeRead progress
+    (finished only when WeRead marks a real finish) without setting the lock again.
+    """
+    book_id = str(book_id or "").strip()
+    if not book_id:
+        return {"ok": False, "error": "找不到这本书"}
+    try:
+        store.clear_book_read_status_lock(book_id)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}
+
+    def unlocked(warning: str = "", refreshed: bool = False) -> dict:
+        try:
+            book = store.book_read_status_by_id(book_id)
+        except ValueError as exc:
+            return {"ok": False, "error": str(exc)}
+        out = {"ok": not warning, "book": book, "readStatus": book.get("readStatus"), "refreshed": refreshed}
+        if warning:
+            out["warning"] = warning
+        return out
+
+    if not book_id.startswith("weread:"):
+        return unlocked("这本书不能从微信读书同步，已取消手动阅读状态")
+    raw_id = book_id.split(":", 1)[1].strip()
+    if not raw_id:
+        return unlocked("找不到这本书")
+    if book_id == _PIANO_BOOK_ID:
+        try:
+            pct = piano_teacher_progress()
+        except weread.SessionExpired:
+            return unlocked("网页登录已过期，请重新登录")
+        except Exception:
+            return unlocked("同步阅读状态失败")
+        if pct is None:
+            return unlocked("没有读到阅读状态")
+        try:
+            store.set_book_progress(book_id, pct, custom=True)
+        except ValueError as exc:
+            return unlocked(str(exc))
+        return unlocked("", True)
+    if not weread.has_session() and not weread.load_api_key():
+        return unlocked("尚未登录微信读书，已取消手动阅读状态")
+    try:
+        meta = weread.fetch_book_meta(raw_id)
+    except weread.SessionExpired:
+        return unlocked("网页登录已过期，请重新登录")
+    except Exception:
+        return unlocked("同步阅读状态失败")
+    progress = meta.get("progress") if isinstance(meta, dict) else None
+    if progress is None:
+        return unlocked("没有读到阅读状态")
+    try:
+        store.set_book_progress(book_id, progress, custom=False)
+    except ValueError as exc:
+        return unlocked(str(exc))
+    try:
+        if int(progress) >= 100:
+            store.set_synced_finish_date(book_id, str(meta.get("finishDate") or ""))
+    except (TypeError, ValueError):
+        pass
+    return unlocked("", True)
+
+
 def sync_ireader() -> dict:
     if not ireader.has_session():
         return {"ok": False, "error": "尚未登录掌阅"}

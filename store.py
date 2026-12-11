@@ -499,6 +499,59 @@ def is_finished(progress) -> bool:
         return False
 
 
+READ_STATUSES = ("reading", "finished", "abandoned")
+
+
+def _row_get(row, key, default=None):
+    if row is None:
+        return default
+    if isinstance(row, dict):
+        return row.get(key, default)
+    try:
+        if key in row.keys():
+            return row[key]
+    except Exception:
+        return default
+    return default
+
+
+def read_status_custom_locked(row) -> bool:
+    try:
+        return int(_row_get(row, "read_status_custom") or 0) == 1
+    except (TypeError, ValueError):
+        return False
+
+
+def stored_read_status(row) -> str:
+    raw = str(_row_get(row, "read_status") or "").strip()
+    if raw in READ_STATUSES:
+        return raw
+    return ""
+
+
+def effective_read_status(row) -> str:
+    """User lock wins. Otherwise 读完 follows progress >= 100, else 在读.
+
+    弃读 is only a locked choice, so a later shelf sync cannot turn it back
+    into 在读 while read_status_custom stays set.
+    """
+    if read_status_custom_locked(row):
+        stored = stored_read_status(row)
+        if stored:
+            return stored
+    return "finished" if is_finished(_row_get(row, "progress")) else "reading"
+
+
+def read_status_fields(row) -> dict:
+    status = effective_read_status(row)
+    locked = read_status_custom_locked(row) and bool(stored_read_status(row))
+    return {
+        "readStatus": status,
+        "readStatusCustom": locked,
+        "finished": status == "finished",
+    }
+
+
 def _book_words_per_second(conn, book_id: str, book: dict) -> float | None:
     """Average reading speed in words/second for estimating period word count.
 
@@ -514,7 +567,12 @@ def _book_words_per_second(conn, book_id: str, book: dict) -> float | None:
     finish = str(book.get("finish_date") or "").strip()[:10]
     if len(finish) < 10:
         finish = ""
-    finished = is_finished(book.get("progress")) or bool(finish)
+    # Locked 弃读 / 在读 is not finished. Unlocked books keep the old rule:
+    # progress >= 100, or a stored finish date, counts as finished for speed.
+    if read_status_custom_locked(book):
+        finished = stored_read_status(book) == "finished"
+    else:
+        finished = is_finished(book.get("progress")) or bool(finish)
     if finished:
         if finish:
             row = conn.execute(
@@ -603,6 +661,8 @@ def connect() -> sqlite3.Connection:
         ("translator", "TEXT"),
         ("price", "TEXT"),
         ("publish_year", "TEXT"),
+        ("read_status", "TEXT"),
+        ("read_status_custom", "INTEGER"),
     ):
         if name not in cols:
             conn.execute("ALTER TABLE books ADD COLUMN %s %s" % (name, spec))
@@ -1762,7 +1822,7 @@ def _book_row_public(row) -> dict:
         "cover": _cover_for_payload(item.get("cover") or ""),
         "progress": progress,
         "progressCustom": progress_custom,
-        "finished": is_finished(progress),
+        **read_status_fields(item),
         "wordCount": int(item.get("word_count") or 0),
         "author": item.get("author") or "",
         "finishDate": stored_finish or None,
@@ -1937,7 +1997,7 @@ def book_progress_public(row) -> dict:
         "id": row["id"],
         "progress": progress,
         "progressCustom": _progress_is_custom(row),
-        "finished": is_finished(progress),
+        **read_status_fields(row),
         "finishDate": finish or None,
     }
 
@@ -1977,6 +2037,91 @@ def set_book_finish_date(book_id: str, raw: str) -> dict:
         )
         row = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
     return {key: row[key] for key in row.keys()}
+
+
+def book_read_status_public(row) -> dict:
+    finish = str(_row_get(row, "finish_date") or "").strip()[:10]
+    if len(finish) < 10:
+        finish = ""
+    return {
+        "id": _row_get(row, "id"),
+        "progress": _row_get(row, "progress"),
+        "progressCustom": _progress_is_custom(row),
+        "finishDate": finish or None,
+        **read_status_fields(row),
+    }
+
+
+def book_read_status_by_id(book_id: str) -> dict:
+    book_id = str(book_id or "").strip()
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+    if not row:
+        raise ValueError("找不到这本书")
+    return book_read_status_public(row)
+
+
+def set_book_read_status(book_id: str, status: str) -> dict:
+    """Lock 在读 / 读完 / 弃读. Does not rewrite progress or finish date."""
+    book_id = str(book_id or "").strip()
+    status = str(status or "").strip()
+    if not book_id:
+        raise ValueError("找不到这本书")
+    if status not in READ_STATUSES:
+        raise ValueError("阅读状态不对")
+    with connect() as conn:
+        row = conn.execute("SELECT id FROM books WHERE id = ?", (book_id,)).fetchone()
+        if not row:
+            raise ValueError("找不到这本书")
+        conn.execute(
+            "UPDATE books SET read_status = ?, read_status_custom = 1 WHERE id = ?",
+            (status, book_id),
+        )
+        row = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+    return book_read_status_public(row)
+
+
+def clear_book_read_status_lock(book_id: str) -> dict:
+    """Drop the manual status lock so progress / the next shelf sync decides again."""
+    book_id = str(book_id or "").strip()
+    if not book_id:
+        raise ValueError("找不到这本书")
+    with connect() as conn:
+        row = conn.execute("SELECT id FROM books WHERE id = ?", (book_id,)).fetchone()
+        if not row:
+            raise ValueError("找不到这本书")
+        conn.execute(
+            "UPDATE books SET read_status = '', read_status_custom = 0 WHERE id = ?",
+            (book_id,),
+        )
+        row = conn.execute("SELECT * FROM books WHERE id = ?", (book_id,)).fetchone()
+    return book_read_status_public(row)
+
+
+def set_synced_finish_date(book_id: str, raw: str) -> None:
+    """Write a WeRead finish day without locking it, unless the user already locked one."""
+    book_id = str(book_id or "").strip()
+    day = _finish_day(raw)
+    if not book_id or not day:
+        return
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT finish_date, finish_date_custom FROM books WHERE id = ?",
+            (book_id,),
+        ).fetchone()
+        if not row:
+            return
+        try:
+            custom = int(row["finish_date_custom"] or 0) == 1
+        except (TypeError, ValueError):
+            custom = False
+        stored = str(row["finish_date"] or "").strip()
+        if custom and stored:
+            return
+        conn.execute(
+            "UPDATE books SET finish_date = ?, finish_date_custom = 0 WHERE id = ?",
+            (day, book_id),
+        )
 
 
 def clamp_month(year: int, month: int) -> tuple[int, int]:
@@ -2768,7 +2913,7 @@ def _card_from_book_row(row, entries: list[dict]) -> dict:
         "source": item.get("source") or "",
         "cover": _cover_for_payload(item.get("cover") or ""),
         "progress": progress,
-        "finished": is_finished(progress),
+        **read_status_fields(item),
         "wordCount": int(item.get("word_count") or 0),
         "author": item.get("author") or "",
         "seconds": seconds,
@@ -3488,12 +3633,14 @@ def _planner_payload(days: list[date], in_pred, avg_div: int, extra: dict) -> di
     records = []
     for book_id, seconds in period_secs.items():
         book = books.get(book_id) or {}
+        status_fields = read_status_fields(book)
         records.append(
             {
                 "id": book_id,
                 "title": book.get("title") or "",
                 "seconds": seconds,
-                "finished": is_finished(book.get("progress")),
+                "finished": status_fields["finished"],
+                "readStatus": status_fields["readStatus"],
                 "barColor": bar_color_for(book_id, book.get("bar_color")),
             }
         )
@@ -3682,6 +3829,8 @@ def upsert_book_full(book_id: str, title: str, source: str, meta: dict | None = 
             # Custom / already-stored 读完日期 must not be overwritten by WeRead/iReader
             # (same idea as title_custom, and the 9.24 overwrite guard).
             # progress_custom keeps a hand-edited 阅读进度; sync skips it the same way.
+            # read_status_custom keeps a hand-picked 在读 / 读完 / 弃读. This UPDATE
+            # does not touch those columns, so a shelf sync cannot clear 弃读.
             # cover_custom keeps a locally uploaded/cropped cover.
             if custom_finish or stored_finish:
                 finish_date = stored_finish or None
@@ -4306,7 +4455,6 @@ def books_payload() -> dict:
         # A member volume's finish date is not copied here: an unfinished series
         # stays unfinished in 读完日期 sort and falls back to last open.
         finish_date = stored_finish or None
-        finished = is_finished(progress)
         try:
             progress_custom = int(item.get("progress_custom") or 0) == 1
         except (TypeError, ValueError):
@@ -4323,7 +4471,7 @@ def books_payload() -> dict:
                 "showCal": vis.get("cal", True),
                 "showCard": vis.get("card", True),
                 "showTicket": vis.get("ticket", True),
-                "finished": finished,
+                **read_status_fields(item),
                 "wordCount": int(item.get("word_count") or 0),
                 "author": item.get("author") or "",
                 "isbn": item.get("isbn") or "",

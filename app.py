@@ -57,10 +57,15 @@ COVER_CACHE: dict[str, tuple[bytes, str]] = {}
 COVER_CACHE_MAX = 80
 COVER_HOSTS = ("weread.qq.com", "myqcloud.com", "qpic.cn", "qcloud.com")
 EXPORT_NAME_RE = re.compile(r"[^\w\u4e00-\u9fff.\- ]+", re.UNICODE)
-MAX_EXPORT_PNG = 25 * 1024 * 1024
+MAX_EXPORT_PNG = 80 * 1024 * 1024
 MAX_WALLPAPER_PNG = 80 * 1024 * 1024
 MAX_COVER_PNG = 8 * 1024 * 1024
-
+_FONT_FILE_CACHE: dict[str, Path | None] = {}
+_FONT_ALIAS = {
+    "汇文明朝": ("汇文明朝体", "Huiwen-mincho", "汇文明朝"),
+    "汇文明朝体": ("汇文明朝体", "Huiwen-mincho", "汇文明朝"),
+    "Huiwen-mincho": ("Huiwen-mincho", "汇文明朝体", "汇文明朝"),
+}
 
 def settings_public() -> dict:
     wall = store.wallpaper_target()
@@ -326,6 +331,87 @@ def list_system_fonts() -> list[str]:
     return _FONT_LIST_CACHE
 
 
+def _font_search_roots() -> list[Path]:
+    roots = [
+        Path.home() / "Library" / "Fonts",
+        Path("/Library/Fonts"),
+        Path("/System/Library/Fonts"),
+        Path("/System/Library/Fonts/Supplemental"),
+    ]
+    if sys.platform == "win32":
+        windir = Path(os.environ.get("WINDIR") or r"C:\Windows")
+        roots = [windir / "Fonts", Path.home() / "AppData" / "Local" / "Microsoft" / "Windows" / "Fonts"]
+    return roots
+
+
+def _font_name_candidates(family: str) -> list[str]:
+    text = str(family or "").strip()
+    if not text:
+        return []
+    aliases = _FONT_ALIAS.get(text) or (text,)
+    out: list[str] = []
+    seen: set[str] = set()
+    for name in aliases:
+        key = name.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(name)
+    return out
+
+
+def _font_file_mime(path: Path) -> str:
+    suf = path.suffix.lower()
+    if suf == ".otf":
+        return "font/otf"
+    if suf == ".ttc":
+        return "font/collection"
+    if suf == ".woff":
+        return "font/woff"
+    if suf == ".woff2":
+        return "font/woff2"
+    return "font/ttf"
+
+
+def _match_font_path_by_name(family: str) -> Path | None:
+    """Best-effort scan of common font folders by family / file stem."""
+    want = {n.casefold().replace(" ", "") for n in _font_name_candidates(family)}
+    if not want:
+        return None
+    exts = {".ttf", ".otf", ".ttc"}
+    for root in _font_search_roots():
+        try:
+            if not root.is_dir():
+                continue
+            for path in root.rglob("*"):
+                try:
+                    if not path.is_file() or path.suffix.lower() not in exts:
+                        continue
+                    stem = path.stem.casefold().replace(" ", "")
+                    if stem in want or any(stem.startswith(w) or w in stem for w in want):
+                        return path
+                except Exception:
+                    continue
+        except Exception:
+            continue
+    return None
+
+
+def resolve_font_file(family: str) -> Path | None:
+    key = str(family or "").strip()
+    if not key or "/" in key or "\\" in key or ".." in key:
+        return None
+    if key in _FONT_FILE_CACHE:
+        return _FONT_FILE_CACHE[key]
+    path = None
+    try:
+        path = _match_font_path_by_name(key)
+    except Exception:
+        path = None
+    _FONT_FILE_CACHE[key] = path
+    return path
+
+
 def allowed_cover_url(url: str) -> bool:
     try:
         parsed = urlparse(url)
@@ -475,6 +561,25 @@ class Handler(BaseHTTPRequestHandler):
             except Exception:
                 fonts = []
             self._json(200, {"ok": True, "fonts": fonts})
+            return
+        if parsed.path == "/api/fonts/file":
+            qs = parse_qs(parsed.query)
+            family = unquote((qs.get("name") or [""])[0]).strip()
+            path = resolve_font_file(family)
+            if not path or not path.is_file():
+                self._send(404, b"font not found", "text/plain")
+                return
+            try:
+                body = path.read_bytes()
+            except Exception:
+                self._send(404, b"font not found", "text/plain")
+                return
+            self._send(
+                200,
+                body,
+                _font_file_mime(path),
+                cache="public, max-age=86400",
+            )
             return
         if parsed.path == "/api/month":
             qs = parse_qs(parsed.query)
@@ -847,6 +952,20 @@ class Handler(BaseHTTPRequestHandler):
             if parsed.path == "/api/books/progress":
                 book = store.set_book_progress(str(body.get("id") or ""), body.get("progress"), custom=True)
                 self._json(200, {"ok": True, "progress": book.get("progress"), "book": book})
+                return
+            if parsed.path == "/api/books/read-status":
+                book = store.set_book_read_status(
+                    str(body.get("id") or ""),
+                    str(body.get("status") or body.get("readStatus") or ""),
+                )
+                self._json(200, {"ok": True, "book": book})
+                return
+            if parsed.path == "/api/books/read-status/sync":
+                result = sync.sync_book_read_status(str(body.get("id") or ""))
+                if result.get("error") and not result.get("book"):
+                    self._json(400, {"error": result.get("error") or "同步阅读状态失败"})
+                    return
+                self._json(200, result)
                 return
             if parsed.path == "/api/books/progress/sync":
                 result = sync.sync_book_progress(str(body.get("id") or ""))

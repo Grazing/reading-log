@@ -700,18 +700,30 @@ func plannerPadFromStatus(_ obj: [String: Any]?, orient: String? = nil) -> Plann
     ).clamped
 }
 
-func calStatsFromStatus(_ obj: [String: Any]?) -> Bool {
+/// Minute step for the wallpaper's orientation. 0 = chart off.
+/// Per-slot values (landscape / portrait) win over the last-edited `step`/`on`,
+/// which may belong to the other orientation. Legacy bool on → 50.
+func calStatsStepFromStatus(_ obj: [String: Any]?, orient: String) -> Int {
     let stats = obj?["calStats"]
+    let slot = (orient == "portrait") ? "portrait" : "landscape"
     if let dict = stats as? [String: Any] {
-        return jsonFlag(dict["on"], default: false)
+        if let n = jsonInt(dict[slot]) { return max(0, n) }
+        if let n = jsonInt(dict["step"]) { return max(0, n) }
+        if jsonFlag(dict["on"], default: false) { return 50 }
+        return 0
     }
-    return jsonFlag(stats, default: false)
+    if stats is Bool {
+        return jsonFlag(stats, default: false) ? 50 : 0
+    }
+    if let n = jsonInt(stats) { return max(0, n) }
+    if jsonFlag(stats, default: false) { return 50 }
+    return 0
 }
 
 struct WallpaperPage {
     var url: URL
     var pad: PlannerPad
-    var calStatsOn: Bool
+    var calStatsStep: Int
     var orient: String
     var portraitRecRows: Int
 }
@@ -763,7 +775,7 @@ func wallpaperPageURL(
         orient = raw
     }
     let pad = plannerPadFromStatus(obj, orient: orient)
-    let statsOn = calStatsFromStatus(obj)
+    let statsStep = calStatsStepFromStatus(obj, orient: orient)
     let recRows = portraitRecRowsFromStatus(obj)
     var items = [
         URLQueryItem(name: "wallpaper", value: "1"),
@@ -772,7 +784,7 @@ func wallpaperPageURL(
         URLQueryItem(name: "padRight", value: String(pad.right)),
         URLQueryItem(name: "padTop", value: String(pad.top)),
         URLQueryItem(name: "padBottom", value: String(pad.bottom)),
-        URLQueryItem(name: "stats", value: statsOn ? "1" : "0"),
+        URLQueryItem(name: "stats", value: String(statsStep)),
         URLQueryItem(name: "orient", value: orient),
         URLQueryItem(name: "recRows", value: String(recRows)),
         URLQueryItem(name: "canvasWidth", value: String(canvasCSSWidth ?? DisplayChoice.plannerCanvasCSSWidth())),
@@ -800,7 +812,7 @@ func wallpaperPageURL(
     var comps = URLComponents(string: "http://127.0.0.1:18766/")!
     comps.queryItems = items
     guard let url = comps.url else { return nil }
-    return WallpaperPage(url: url, pad: pad, calStatsOn: statsOn, orient: orient, portraitRecRows: recRows)
+    return WallpaperPage(url: url, pad: pad, calStatsStep: statsStep, orient: orient, portraitRecRows: recRows)
 }
 
 func monthFingerprint() async -> String? {
@@ -945,7 +957,7 @@ final class WallpaperRenderer: NSObject, WKNavigationDelegate {
         var pad = (deviceId == "b7")
             ? PlannerPad(left: 2, right: 2, top: 6, bottom: 1, linkLR: true, linkTB: true)
             : PlannerPad.fallback
-        var statsOn = false
+        var statsStep = 0
         var orient = fallbackOrient
         var recRows = 5
         if let resolved = await wallpaperPageURL(
@@ -956,7 +968,7 @@ final class WallpaperRenderer: NSObject, WKNavigationDelegate {
         ) {
             page = resolved.url
             pad = resolved.pad
-            statsOn = resolved.calStatsOn
+            statsStep = resolved.calStatsStep
             orient = resolved.orient
             recRows = resolved.portraitRecRows
         }
@@ -966,7 +978,7 @@ final class WallpaperRenderer: NSObject, WKNavigationDelegate {
         }
         try await waitReady(wv)
         try await applyPlannerPad(wv, pad: pad)
-        await applyCalStats(wv, on: statsOn)
+        await applyCalStats(wv, step: statsStep)
         await applyOrient(wv, orient: orient)
         await applyPortraitRecRows(wv, rows: recRows)
         try await applyPlannerCanvasSize(wv, width: css.width, height: css.height)
@@ -999,7 +1011,7 @@ final class WallpaperRenderer: NSObject, WKNavigationDelegate {
             png = try await capturePngViaSnapshot(wv, outW: outW, outH: outH, mag: mag)
         }
         let pixel = CGSize(width: actualW, height: actualH)
-        Log.line("captured png device=\(deviceId) \(png.count) bytes \(actualW)x\(actualH) layout=\(css.width)x\(css.height) mag=\(mag)x orient=\(orient) padL=\(pad.left) padR=\(pad.right) padT=\(pad.top) padB=\(pad.bottom) stats=\(statsOn ? 1 : 0)")
+        Log.line("captured png device=\(deviceId) \(png.count) bytes \(actualW)x\(actualH) layout=\(css.width)x\(css.height) mag=\(mag)x orient=\(orient) padL=\(pad.left) padR=\(pad.right) padT=\(pad.top) padB=\(pad.bottom) stats=\(statsStep)")
         return (png, pixel)
     }
 
@@ -1186,13 +1198,14 @@ final class WallpaperRenderer: NSObject, WKNavigationDelegate {
         _ = try? await webView.evaluateJavaScript(js)
     }
 
-    private func applyCalStats(_ webView: WKWebView, on: Bool) async {
-        let flag = on ? "true" : "false"
+    private func applyCalStats(_ webView: WKWebView, step: Int) async {
+        let n = max(0, step)
         let js = """
         (function() {
-          var on = \(flag);
-          if (window.applyCalStats) window.applyCalStats(on);
-          else document.body.classList.toggle('cal-stats-on', on);
+          var step = \(n);
+          if (window.applyCalStatsStep) window.applyCalStatsStep(step);
+          else if (window.applyCalStats) window.applyCalStats(step > 0);
+          else document.body.classList.toggle('cal-stats-on', step > 0);
         })();
         """
         _ = try? await webView.evaluateJavaScript(js)

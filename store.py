@@ -4416,9 +4416,11 @@ def books_payload() -> dict:
         ).fetchall()
         skip_books = short_lifetime_book_ids(conn, book_total_threshold)
     vis_map = book_visibility_map()
-    # User-merge aliases are not excluded. Their days were moved away, so the
-    # empty-stub / short-total skips would drop the row and look like a hide.
-    # Keep the row; 月历/卡片/票根 flags still decide where it shows.
+    # User-merge aliases stay on the shelf. Their days were moved away, so the
+    # empty-stub skip would drop the row even when the duration filter is off.
+    # The short-total rule still applies: with the filter on, a source below
+    # that total stays hidden, and it comes back when the filter is off or its
+    # own duration clears the rule. 月历/卡片/票根 flags still decide where it shows.
     # Built-in aliases stay in excludedBooks and are skipped above that.
     alias_ids = merge_alias_ids()
     books = []
@@ -4426,7 +4428,7 @@ def books_payload() -> dict:
         item = dict(row)
         book_id = item.get("id")
         keep_alias = book_id in alias_ids and book_id not in hidden
-        if book_id in hidden or (not keep_alias and book_id in skip_books):
+        if book_id in hidden or book_id in skip_books:
             continue
         first_day = str(item.get("first_day") or "")[:10]
         if first_day and len(first_day) < 10:
@@ -4440,7 +4442,8 @@ def books_payload() -> dict:
         days = int(item.get("read_days") or 0)
         progress = item.get("progress")
         # Hide empty synced stubs; keep manually created shelf books even with no entries yet.
-        # A user-merge alias has no days of its own after the move, and still belongs on the shelf.
+        # A user-merge alias has no days of its own after the move, and still belongs on the shelf
+        # while the duration filter is off.
         if (
             not keep_alias
             and seconds <= 0

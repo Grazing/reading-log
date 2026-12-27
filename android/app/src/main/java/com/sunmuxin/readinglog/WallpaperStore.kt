@@ -47,12 +47,40 @@ object WallpaperStore {
     @Volatile
     private var lockSessionActive: Boolean = false
 
+    /** Context for the delayed unlock check. Cleared when the confirm is dropped. */
+    private var unlockContext: Context? = null
+
+    /**
+     * HiBreak sends USER_PRESENT in the same moment as SCREEN_OFF when the
+     * power button locks. hide_logo then tears ScreenSave down and the panel
+     * freezes on the pre-lock frame. Only hide after the panel stays awake.
+     */
+    private val unlockHide = Runnable {
+        val context = unlockContext ?: return@Runnable
+        if (!isDeviceInteractive(context)) {
+            Log.i(TAG, "unlock confirm aborted — screen off")
+            return@Runnable
+        }
+        lockSessionActive = false
+        unlockContext = null
+        Log.i(TAG, "onUserAwake endSession+hide_logo")
+        // Drop a late show_logo so it cannot cover the launcher after unlock.
+        mainHandler.removeCallbacksAndMessages(null)
+        hideLogo(context)
+    }
+
     fun savePng(context: Context, bytes: ByteArray, forceStandbyReload: Boolean = false): String {
         requireValidStandbyPng(bytes)
         val path = try {
             savePublicFile(context, bytes)
         } catch (e: Exception) {
-            if (Build.VERSION.SDK_INT >= 29) saveMediaStore(context, bytes) else throw e
+            Log.w(TAG, "相册副本未写入，仍写待机图: ${e.message}")
+            try {
+                if (Build.VERSION.SDK_INT >= 29) saveMediaStore(context, bytes) else HIBREAK_STANDBY_PATH
+            } catch (e2: Exception) {
+                Log.w(TAG, "相册副本仍失败: ${e2.message}")
+                HIBREAK_STANDBY_PATH
+            }
         }
         publishHibreakStandby(context, bytes, forceStandbyReload)
         return path
@@ -105,23 +133,34 @@ object WallpaperStore {
     /** SCREEN_OFF / panel-off: allow asleep show_logo for this lock session. */
     fun markLockSession() {
         lockSessionActive = true
+        unlockContext = null
+        mainHandler.removeCallbacks(unlockHide)
         Log.i(TAG, "markLockSession")
     }
 
     /**
-     * SCREEN_ON / USER_PRESENT: always drop delayed show_logo (never pop over UI).
-     * Only USER_PRESENT ends the lock session + optional hide_logo — a brief
-     * SCREEN_ON peek must not permanently block a later Asleep reload.
+     * SCREEN_ON while the panel is actually awake drops delayed show_logo so it
+     * cannot cover the UI. SCREEN_ON / USER_PRESENT while the panel is already
+     * asleep is the lock-button race: ignore it. hide_logo there dismisses
+     * ScreenSave and the e-ink keeps the pre-lock frame.
+     *
+     * USER_PRESENT ends the session only after the panel stays interactive.
      */
     fun onUserAwake(context: Context, reason: String, dismissScreenSave: Boolean = false) {
-        mainHandler.removeCallbacksAndMessages(null)
-        if (dismissScreenSave) {
-            lockSessionActive = false
-            Log.i(TAG, "onUserAwake endSession+cancelPending ($reason)")
-            hideLogo(context)
-        } else {
-            Log.i(TAG, "onUserAwake cancelPending keepSession ($reason)")
+        if (!isDeviceInteractive(context)) {
+            Log.i(TAG, "onUserAwake ignore ($reason) — panel not interactive")
+            return
         }
+        if (!dismissScreenSave) {
+            mainHandler.removeCallbacksAndMessages(null)
+            unlockContext = null
+            Log.i(TAG, "onUserAwake cancelPending keepSession ($reason)")
+            return
+        }
+        unlockContext = context.applicationContext
+        mainHandler.removeCallbacks(unlockHide)
+        mainHandler.postDelayed(unlockHide, 800L)
+        Log.i(TAG, "onUserAwake confirm unlock in 800ms ($reason)")
     }
 
     /** Drop delayed show_logo retries without ending the lock session. */
@@ -303,12 +342,11 @@ object WallpaperStore {
             Log.w(TAG, "chmod/mtime standby.png 失败", e)
         }
         Log.i(TAG, "已覆盖 Hibreak 待机图 $HIBREAK_STANDBY_PATH (${bytes.size} bytes)")
-        try {
-            context.sendBroadcast(Intent("com.xrz.standby.changeWallpaper"))
-        } catch (e: Exception) {
-            Log.w(TAG, "changeWallpaper broadcast: ${e.message}")
+        // Do not show_logo or changeWallpaper. Both surface a lock-screen popup.
+        // The system ScreenSave reads standby.png the next time the panel sleeps.
+        if (forceStandbyReload) {
+            Log.i(TAG, "跳过 show_logo（不弹窗）")
         }
-        reloadHibreakScreenSave(context, forceStandbyReload)
     }
 
     /**

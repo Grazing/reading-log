@@ -5597,6 +5597,14 @@
       border-color: transparent;
     }
     .tickets-tools .books-slot-pill button.on:hover { background: var(--primary-hover); }
+    .tickets-tools .tickets-year-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      color: var(--ink);
+    }
     .tickets-tools .books-search {
       width: 148px;
       min-width: 0;
@@ -7502,6 +7510,9 @@
         <button type="button" id="ticketsPeriodBtn" title="按月份分段显示票根" aria-pressed="false">按月</button>
         <button type="button" id="ticketsHideBtn" title="选择要在月历、卡片、票根、小票中隐藏的书" aria-pressed="false">隐藏</button>
         <button type="button" id="ticketsSelectBtn" title="选择要导出的票根" aria-pressed="false">选择</button>
+        <label class="tickets-year-check" title="在书名后显示出版年份，与小票共用">
+          <input type="checkbox" id="ticketsYearCheck" checked>年份
+        </label>
       </div>
       <div class="books-seg" role="group" aria-label="配色与缩放">
         <button type="button" id="ticketsPaletteBtn" title="票根配色（不受全局调色/色调影响）">配色</button>
@@ -21744,6 +21755,21 @@
         }));
       } catch (e) {}
     }
+    // A saved 阅读时长 used to freeze the number from the day it was written.
+    // Drop those snapshots so the ticket follows the reading records again.
+    // durationCustom keeps a string the reader typed that is not the live total.
+    (function dropStaleTicketDurations() {
+      const books = ticketStore.books || {};
+      let changed = false;
+      Object.keys(books).forEach((id) => {
+        const o = books[id];
+        if (!o || typeof o !== "object" || o.durationCustom) return;
+        if (o.duration == null || String(o.duration).trim() === "") return;
+        delete o.duration;
+        changed = true;
+      });
+      if (changed) persistTicketStore();
+    })();
     function ticketBookOverride(id) {
       const key = String(id || "");
       if (!key) return {};
@@ -21768,6 +21794,50 @@
       if (book && book.publishYear) return String(book.publishYear);
       return "";
     }
+    /* 票根 / 小票共用：勾选后书名后显示年份。默认开，保持票根原来的 (年份)。 */
+    const SHOW_YEAR_KEY = "readingLogShowYear";
+    function loadShowYear() {
+      try {
+        const raw = localStorage.getItem(SHOW_YEAR_KEY);
+        if (raw === "0") return false;
+        if (raw === "1") return true;
+      } catch (e) {}
+      return true;
+    }
+    let showYearOn = loadShowYear();
+    (function bindTicketsYearCheck() {
+      const box = document.getElementById("ticketsYearCheck");
+      if (!box) return;
+      box.checked = !!showYearOn;
+      box.addEventListener("change", () => { setShowYear(!!box.checked); });
+    })();
+    function persistShowYear() {
+      try { localStorage.setItem(SHOW_YEAR_KEY, showYearOn ? "1" : "0"); } catch (e) {}
+    }
+    function paintShowYearChecks() {
+      const ticketCheck = document.getElementById("ticketsYearCheck");
+      if (ticketCheck) ticketCheck.checked = !!showYearOn;
+      const rxCheck = document.getElementById("rxYearCheck");
+      if (rxCheck) rxCheck.checked = !!showYearOn;
+    }
+    function setShowYear(next) {
+      next = !!next;
+      if (next === !!showYearOn) {
+        paintShowYearChecks();
+        return;
+      }
+      showYearOn = next;
+      persistShowYear();
+      paintShowYearChecks();
+      if (viewMode === "tickets" && typeof renderTickets === "function") renderTickets();
+      if (viewMode === "receipt" && typeof rxRenderPaper === "function") rxRenderPaper();
+    }
+    function rxBookTitleText(book) {
+      const title = ticketField(book, "title", book && book.title) || "";
+      if (!showYearOn) return title;
+      const year = ticketYearFromBook(book);
+      return year ? (title + "(" + year + ")") : title;
+    }
     function ticketField(book, key, fallback) {
       const o = ticketBookOverride(book && book.id);
       if (o[key] != null && String(o[key]).trim() !== "") return String(o[key]);
@@ -21791,13 +21861,39 @@
       if (end) return "~ " + end;
       return "";
     }
-    /** 「xx小时xx分钟」 */
+    /** 「xx小时xx分钟」 from the book's reading records (same seconds as 卡片). */
     function ticketDurationDefault(book) {
       const total = Math.floor((Number(book && book.seconds) || 0) / 60);
       if (total <= 0) return "";
       const h = Math.floor(total / 60);
       const m = total % 60;
       return h + "小时" + m + "分钟";
+    }
+    /** Live total, unless the reader saved a different duration on purpose. */
+    function ticketDurationText(book) {
+      const o = ticketBookOverride(book && book.id);
+      if (o.durationCustom && o.duration != null && String(o.duration).trim() !== "") {
+        return String(o.duration).trim();
+      }
+      return ticketDurationDefault(book);
+    }
+    function saveTicketDuration(book, text) {
+      const id = String((book && book.id) || "");
+      if (!id) return;
+      const live = ticketDurationDefault(book);
+      const prev = ticketBookOverride(id);
+      const copy = Object.assign({}, prev);
+      const next = String(text || "").trim();
+      if (!next || next === live) {
+        delete copy.duration;
+        delete copy.durationCustom;
+      } else {
+        copy.duration = next;
+        copy.durationCustom = true;
+      }
+      if (Object.keys(copy).length) ticketStore.books[id] = copy;
+      else delete ticketStore.books[id];
+      persistTicketStore();
     }
     /** Display word count with thousand separators (e.g. 2,437,130). */
     function formatTicketWords(val) {
@@ -21976,6 +22072,7 @@
         hideBtn.setAttribute("aria-pressed", ticketsHideOn ? "true" : "false");
         hideBtn.title = ticketsHideOn ? "应用隐藏并收起复选框" : "选择要在月历、卡片、票根、小票中隐藏的书";
       }
+      paintShowYearChecks();
       const selBtn = document.getElementById("ticketsSelectBtn");
       if (selBtn) {
         selBtn.classList.toggle("on", !!ticketsSelectOn);
@@ -22388,7 +22485,7 @@
       const words = formatTicketWords(ticketField(book, "wordCount", ticketWordsDefault(book)));
       const price = ticketField(book, "price", book.price || "");
       const readRange = ticketField(book, "readRange", ticketReadRangeDefault(book));
-      const duration = ticketField(book, "duration", ticketDurationDefault(book));
+      const duration = ticketDurationText(book);
       const brand = ticketField(book, "brand", "The Book");
       let recorder = ticketField(book, "recorder", "");
       if (!recorder) recorder = defaultTicketRecorder();
@@ -22450,7 +22547,7 @@
         '<div class="ticket-body">' +
         '<div class="ticket-title-row">' +
         '<span class="ticket-title" data-field="title">' + (m.title ? escapeHtml(m.title) : '<span class="ticket-empty">-</span>') + "</span>" +
-        '<span class="ticket-year" data-field="year">' + formatTicketYearDisplay(m.year) + "</span>" +
+        (showYearOn ? ('<span class="ticket-year" data-field="year">' + formatTicketYearDisplay(m.year) + "</span>") : "") +
         "</div>" +
         '<div class="ticket-perf" aria-hidden="true"></div>' +
         '<div class="ticket-author" data-field="author">' + ticketAuthorPartsHtml(m.author) + "</div>" +
@@ -22829,6 +22926,11 @@
           next = normalizeTicketNoteBody(next.replace(new RegExp("^" + lab + "[^\\S\\n]*[:：]?[^\\S\\n]*"), ""));
         }
         if (!save) {
+          refreshTicketItemInPlace(book);
+          return;
+        }
+        if (field === "duration") {
+          saveTicketDuration(book, next);
           refreshTicketItemInPlace(book);
           return;
         }
@@ -26414,7 +26516,7 @@
         const pTitle = rxSettings.priceMode === "single" ? ' title="点击修改这本书的单价"' : "";
         items += '<div class="rx-item" style="margin-top:' + mt + 'px">' +
           '<div class="rx-cols">' +
-          '<div class="rx-name" style="' + bookSt + '">' + escapeHtml(ticketField(book, "title", book.title) || "") + "</div>" +
+          '<div class="rx-name" style="' + bookSt + '">' + escapeHtml(rxBookTitleText(book)) + "</div>" +
           '<div class="rx-qty' + qHit + '" data-book="' + id + '" data-edit="qty"' + qTitle + ' style="' + bookSt + '">' + qty + "</div>" +
           '<div class="rx-price' + pHit + '" data-book="' + id + '" data-edit="price"' + pTitle + ' style="' + bookSt + '">' + price + "</div>" +
           "</div>";
@@ -26721,6 +26823,8 @@
           { field: "gap:bookTop", title: "上间距" },
           { field: "gap:bookGap", title: "项间距" }
         ], "书名") +
+        '<div class="rx-row"><span class="rx-lab"></span><div class="rx-checks">' +
+          '<label><input type="checkbox" id="rxYearCheck">年份</label></div></div>' +
         '<div class="rx-row"><span class="rx-lab">小字</span><div class="rx-checks">' +
           '<label><input type="checkbox" data-flag="showAuthor">作者</label>' +
           '<label><input type="checkbox" data-flag="showTranslator">译者</label>' +
@@ -27104,6 +27208,7 @@
         root.querySelectorAll("[data-flag]").forEach((el) => {
           el.checked = !!rxSettings[el.getAttribute("data-flag")];
         });
+        paintShowYearChecks();
         root.querySelectorAll("select.rx-font-sel").forEach((sel) => {
           if (document.activeElement === sel) return;
           const key = sel.getAttribute("data-font-key");
@@ -27927,6 +28032,10 @@
           rxPersist();
           rxPaintSide();
           rxRenderPaper();
+          return;
+        }
+        if (el.id === "rxYearCheck") {
+          setShowYear(!!el.checked);
           return;
         }
         if (el.getAttribute("data-flag")) {

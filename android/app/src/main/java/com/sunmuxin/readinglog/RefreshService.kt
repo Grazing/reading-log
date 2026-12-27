@@ -49,21 +49,17 @@ class RefreshService : Service() {
             Log.i(TAG, "lock fetch already running ($lastLockSource)")
             return@Runnable
         }
-        startInForeground("锁屏拉取月历…")
         val source = lastLockSource
         lockIo.execute {
             try {
                 // fresh=true while locked: nudge Mac → wallpaper-b7-capture.png →
-                // standby.png + show_logo under PARTIAL_WAKE_LOCK / WifiLock.
-                // fresh=false often 404s when no B7 cache yet; unlock HiddenCapture
-                // then looked like “overwrite only after unlock”.
+                // standby.png. Do not show_logo and do not rewrite the foreground
+                // notification; both pop on the lock screen.
                 val (ok, message) = LockPngFetch.publishFromMac(this, fresh = true)
                 Log.i(TAG, "lock Mac PNG ok=$ok msg=$message ($source)")
                 main.post {
                     suppressScreenOnCaptureUntil =
                         maxOf(suppressScreenOnCaptureUntil, SystemClock.elapsedRealtime() + 20_000L)
-                    // savePng already poked show_logo when force; no ensure-locked.
-                    startInForeground(message)
                 }
             } finally {
                 // Hold busy so DisplayListener + SCREEN_OFF debounce cannot double-fetch.
@@ -146,8 +142,13 @@ class RefreshService : Service() {
                     Intent.ACTION_SCREEN_OFF -> onScreenOff("broadcast")
                     Intent.ACTION_SCREEN_ON, Intent.ACTION_USER_PRESENT -> {
                         val action = intent.action ?: "awake"
-                        // End lock session + cancel delayed show_logo so a late
-                        // LockPngFetch cannot cover launcher after unlock.
+                        // HiBreak emits USER_PRESENT together with the lock
+                        // SCREEN_OFF. hide_logo in that window dismisses the
+                        // standby image and the panel freezes on the pre-lock frame.
+                        if (!isInteractive()) {
+                            Log.i(TAG, "ignore $action — panel not interactive")
+                            return
+                        }
                         val dismiss = action == Intent.ACTION_USER_PRESENT
                         WallpaperStore.onUserAwake(this@RefreshService, action, dismiss)
                         if (capture != null) {

@@ -6614,6 +6614,7 @@
     .rx-checks {
       display: flex;
       flex: 1;
+      flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       font-size: 12px;
@@ -6624,6 +6625,40 @@
       align-items: center;
       gap: 3px;
       white-space: nowrap;
+    }
+    .rx-checks label.rx-ord {
+      position: relative;
+      cursor: pointer;
+    }
+    .rx-checks label.rx-ord input {
+      position: absolute;
+      opacity: 0;
+      width: 16px;
+      height: 16px;
+      margin: 0;
+      cursor: pointer;
+    }
+    .rx-ord-box {
+      width: 16px;
+      height: 16px;
+      box-sizing: border-box;
+      border: 1px solid #666;
+      background: #fff;
+      color: #fff;
+      font-size: 11px;
+      line-height: 14px;
+      text-align: center;
+      flex: 0 0 16px;
+      font-variant-numeric: tabular-nums;
+      user-select: none;
+    }
+    .rx-ord input:checked + .rx-ord-box {
+      background: #111;
+      border-color: #111;
+    }
+    .rx-ord input:focus-visible + .rx-ord-box {
+      outline: 2px solid var(--week);
+      outline-offset: 1px;
     }
     .rx-hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0 10px; }
     .rx-scroll-btn {
@@ -25770,10 +25805,13 @@
         minMinutes: 0,
         showAuthor: true,
         showTranslator: true,
+        showDivider: true,
+        showBreak: false,
         showWords: false,
         showProgress: true,
         showDuration: true,
         showRating: false,
+        smallOrder: ["showAuthor", "showDivider", "showTranslator", "showProgress", "showDuration"],
         qtyMode: "random",
         qtyUnified: 1,
         qtyMin: 1,
@@ -25786,6 +25824,8 @@
         showCount: true,
         showMoney: true,
         showTime: true,
+        showWordSum: false,
+        totalOrder: ["showCount", "showMoney", "showTime"],
         art: "art1",
         artScale: 100,
         uploadData: "",
@@ -25811,12 +25851,16 @@
     const RX_STYLE_KEYS = [
       "bg", "pad", "fontMode", "uniFont", "uniScale", "uniColor", "fonts", "gaps",
       "titleText", "subText", "orderNoOn", "orderNo", "salesOn", "sales",
-      "showAuthor", "showTranslator", "showWords", "showProgress", "showDuration", "showRating",
+      "showAuthor", "showTranslator", "showDivider", "showBreak", "showWords", "showProgress", "showDuration", "showRating",
+      "smallOrder",
       "qtyMode", "qtyUnified", "qtyMin", "qtyMax", "priceMode", "priceUnified", "priceMin", "priceMax",
-      "showCount", "showMoney", "showTime", "art", "artScale",
+      "showCount", "showMoney", "showTime", "showWordSum", "totalOrder", "art", "artScale",
       "barcodeOn", "barcodeText", "barcodeW", "barcodeH", "barcodeLabelOn", "footOn", "footText",
       "mag", "ruleColor", "ruleWidth", "ruleUnit"
     ];
+    const RX_TOTAL_FLAGS = ["showCount", "showMoney", "showTime", "showWordSum"];
+    /* Default 小字 sequence keeps the author | translator divider in its old place. */
+    const RX_SMALL_FLAGS = ["showAuthor", "showDivider", "showTranslator", "showBreak", "showWords", "showProgress", "showDuration", "showRating"];
     let rxScrollLimit = 8;
     let rxScrollBusy = false;
     let rxScrollGen = 0;
@@ -25825,6 +25869,66 @@
     function rxNum(v, fb) {
       const n = Number(v);
       return Number.isFinite(n) ? n : fb;
+    }
+    function rxCleanOrder(order, flags, settings) {
+      const seen = {};
+      const out = [];
+      (Array.isArray(order) ? order : []).forEach((key) => {
+        if (flags.indexOf(key) < 0 || seen[key] || !settings[key]) return;
+        seen[key] = true;
+        out.push(key);
+      });
+      flags.forEach((key) => {
+        if (settings[key] && !seen[key]) {
+          seen[key] = true;
+          out.push(key);
+        }
+      });
+      return out;
+    }
+    function rxEnsureCheckOrders(settings, saved) {
+      const src = saved && typeof saved === "object" ? saved : settings;
+      if (src.showWordSum == null) settings.showWordSum = false;
+      if (src.showBreak == null) settings.showBreak = false;
+      if (src.showDivider == null) settings.showDivider = true;
+      settings.showWordSum = !!settings.showWordSum;
+      settings.showBreak = !!settings.showBreak;
+      settings.showDivider = !!settings.showDivider;
+      settings.totalOrder = rxCleanOrder(src.totalOrder || settings.totalOrder, RX_TOTAL_FLAGS, settings);
+      settings.smallOrder = rxCleanOrder(src.smallOrder || settings.smallOrder, RX_SMALL_FLAGS, settings);
+    }
+    function rxOrderGroup(flag) {
+      if (RX_TOTAL_FLAGS.indexOf(flag) >= 0) return "totalOrder";
+      if (RX_SMALL_FLAGS.indexOf(flag) >= 0) return "smallOrder";
+      return "";
+    }
+    function rxSetFlag(flag, on) {
+      rxSettings[flag] = !!on;
+      const group = rxOrderGroup(flag);
+      if (!group) return;
+      const order = Array.isArray(rxSettings[group]) ? rxSettings[group].slice() : [];
+      const at = order.indexOf(flag);
+      if (on) {
+        if (at < 0) order.push(flag);
+      } else if (at >= 0) {
+        order.splice(at, 1);
+      }
+      rxSettings[group] = order;
+    }
+    function rxOrdCheck(flag, label) {
+      return '<label class="rx-ord"><input type="checkbox" data-flag="' + flag + '" data-ord="' + flag +
+        '"><span class="rx-ord-box" aria-hidden="true"></span>' + label + "</label>";
+    }
+    function rxPaintOrdChecks(root) {
+      if (!root || !rxSettings) return;
+      root.querySelectorAll("[data-ord]").forEach((el) => {
+        const flag = el.getAttribute("data-ord");
+        const group = rxOrderGroup(flag);
+        const order = group ? (rxSettings[group] || []) : [];
+        const n = order.indexOf(flag);
+        const box = el.parentNode && el.parentNode.querySelector(".rx-ord-box");
+        if (box) box.textContent = n >= 0 ? String(n + 1) : "";
+      });
     }
     function rxLoadSettings() {
       const base = rxDefaultSettings();
@@ -25860,6 +25964,7 @@
           });
         }
         s.qtyById = (o.qtyById && typeof o.qtyById === "object") ? o.qtyById : {};
+        rxEnsureCheckOrders(s, o);
         if (BOOKS_SORTS.indexOf(s.sort) < 0) s.sort = base.sort;
         if (s.order !== "asc" && s.order !== "desc") s.order = base.order;
         s.viewZoom = rxClampField("viewZoom", rxNum(s.viewZoom, 100));
@@ -26207,32 +26312,77 @@
       if (map[id] != null && map[id] !== "") return Math.max(0, Math.round(rxNum(map[id], 1)));
       return 1;
     }
-    function rxCredit(book) {
+    function rxSmallBit(book, key) {
       const m = ticketDisplayModel(book);
-      const bits = [];
-      if (rxSettings.showAuthor) {
+      if (key === "showAuthor") {
         const name = authorRaw(m.author);
-        if (name) bits.push(name + " 著");
+        return name ? name + " 著" : "";
       }
-      if (rxSettings.showTranslator) {
+      if (key === "showTranslator") {
         const trans = String(m.translator || "").replace(/\s*译\s*$/i, "").trim();
-        if (trans) bits.push(trans + " 译");
+        return trans ? trans + " 译" : "";
       }
-      return bits.join("  |  ");
-    }
-    function rxStats(book) {
-      const bits = [];
-      if (rxSettings.showWords) {
+      if (key === "showWords") {
         const words = formatTicketWords(ticketField(book, "wordCount", book.wordCount));
-        if (words) bits.push("字数：" + words);
+        return words ? "字数：" + words : "";
       }
-      if (rxSettings.showProgress) {
+      if (key === "showProgress") {
         const p = progressNumber(book);
-        if (p != null) bits.push("阅读进度：" + Math.round(p) + "%");
+        return p != null ? "阅读进度：" + Math.round(p) + "%" : "";
       }
-      if (rxSettings.showDuration) bits.push("阅读时长：" + rxDur(rxSecOf(book)));
-      if (rxSettings.showRating) bits.push("评分：" + formatTicketRatingText(ticketRating(book)));
-      return bits.join("  ");
+      if (key === "showDuration") return "阅读时长：" + rxDur(rxSecOf(book));
+      if (key === "showRating") return "评分：" + formatTicketRatingText(ticketRating(book));
+      return "";
+    }
+    function rxSmallLines(book) {
+      const order = Array.isArray(rxSettings.smallOrder) ? rxSettings.smallOrder : [];
+      const lines = [[]];
+      order.forEach((key) => {
+        if (!rxSettings[key]) return;
+        if (key === "showBreak") {
+          if (lines[lines.length - 1].length) lines.push([]);
+          return;
+        }
+        if (key === "showDivider") {
+          lines[lines.length - 1].push({ div: true });
+          return;
+        }
+        const text = rxSmallBit(book, key);
+        if (text) lines[lines.length - 1].push({ text: text });
+      });
+      return lines.map((line) => {
+        const kept = [];
+        line.forEach((part, i) => {
+          if (!part.div) {
+            kept.push(part.text);
+            return;
+          }
+          // Old receipt only drew "|" when both author and translator were present.
+          const hasBefore = line.slice(0, i).some((item) => item.text);
+          const hasAfter = line.slice(i + 1).some((item) => item.text);
+          if (hasBefore && hasAfter) kept.push("|");
+        });
+        return kept.join("  ");
+      }).filter(Boolean);
+    }
+    function rxWordSum(books) {
+      let words = 0;
+      (books || []).forEach((book) => {
+        const raw = ticketField(book, "wordCount", book && book.wordCount);
+        const n = Number(String(raw == null ? "" : raw).replace(/,/g, "").trim());
+        if (Number.isFinite(n) && n > 0) words += n;
+      });
+      return words;
+    }
+    function rxTotalRow(key, books, qtySum, money, secs) {
+      if (key === "showCount") return ["书籍本数", qtySum + " 本"];
+      if (key === "showMoney") return ["总计金额", rxMoney(money) + " 元"];
+      if (key === "showTime") return ["累计时长", rxDur(secs)];
+      if (key === "showWordSum") {
+        const words = rxWordSum(books);
+        return ["累计字数", (formatTicketWords(words) || "0") + " 字"];
+      }
+      return null;
     }
     function rxSortList(list) {
       const sort = rxSettings.sort;
@@ -26505,8 +26655,7 @@
       let items = "";
       books.forEach((book, i) => {
         const mt = i === 0 ? rxGap("bookTop") : rxGap("bookGap");
-        const credit = rxCredit(book);
-        const stats = rxStats(book);
+        const smallLines = rxSmallLines(book);
         const qty = rxQty(book);
         const price = rxMoney(rxUnitPrice(book));
         const id = escapeHtml(String(book.id));
@@ -26520,13 +26669,10 @@
           '<div class="rx-qty' + qHit + '" data-book="' + id + '" data-edit="qty"' + qTitle + ' style="' + bookSt + '">' + qty + "</div>" +
           '<div class="rx-price' + pHit + '" data-book="' + id + '" data-edit="price"' + pTitle + ' style="' + bookSt + '">' + price + "</div>" +
           "</div>";
-        if (credit) {
-          items += '<div class="rx-small" style="' + smallSt + "margin-top:" + rxGap("smallTop") + 'px">' + escapeHtml(credit) + "</div>";
-        }
-        if (stats) {
-          const top = credit ? rxGap("smallLine") : rxGap("smallTop");
-          items += '<div class="rx-small" style="' + smallSt + "margin-top:" + top + 'px">' + escapeHtml(stats) + "</div>";
-        }
+        smallLines.forEach((line, li) => {
+          const top = li === 0 ? rxGap("smallTop") : rxGap("smallLine");
+          items += '<div class="rx-small" style="' + smallSt + "margin-top:" + top + 'px">' + escapeHtml(line) + "</div>";
+        });
         items += "</div>";
       });
       if (!books.length) {
@@ -26543,9 +26689,11 @@
         secs += rxSecOf(book);
       });
       const totals = [];
-      if (rxSettings.showCount) totals.push(["书籍本数", qtySum + " 本"]);
-      if (rxSettings.showMoney) totals.push(["总计金额", rxMoney(money) + " 元"]);
-      if (rxSettings.showTime) totals.push(["累计时长", rxDur(secs)]);
+      (Array.isArray(rxSettings.totalOrder) ? rxSettings.totalOrder : RX_TOTAL_FLAGS).forEach((key) => {
+        if (!rxSettings[key]) return;
+        const row = rxTotalRow(key, books, qtySum, money, secs);
+        if (row) totals.push(row);
+      });
       let totalHtml = "";
       totals.forEach((row, i) => {
         const mt = i === 0 ? rxGap("totalTop") : rxGap("totalLine");
@@ -26826,12 +26974,14 @@
         '<div class="rx-row"><span class="rx-lab"></span><div class="rx-checks">' +
           '<label><input type="checkbox" id="rxYearCheck">年份</label></div></div>' +
         '<div class="rx-row"><span class="rx-lab">小字</span><div class="rx-checks">' +
-          '<label><input type="checkbox" data-flag="showAuthor">作者</label>' +
-          '<label><input type="checkbox" data-flag="showTranslator">译者</label>' +
-          '<label><input type="checkbox" data-flag="showWords">字数</label>' +
-          '<label><input type="checkbox" data-flag="showProgress">进度</label>' +
-          '<label><input type="checkbox" data-flag="showDuration">时长</label>' +
-          '<label><input type="checkbox" data-flag="showRating">评分</label></div></div>' +
+          rxOrdCheck("showAuthor", "作者") +
+          rxOrdCheck("showTranslator", "译者") +
+          rxOrdCheck("showDivider", "分割线") +
+          rxOrdCheck("showBreak", "断行") +
+          rxOrdCheck("showWords", "字数") +
+          rxOrdCheck("showProgress", "进度") +
+          rxOrdCheck("showDuration", "时长") +
+          rxOrdCheck("showRating", "评分") + "</div></div>" +
         rxFontBlock("small", [
           { field: "gap:smallTop", title: "上间距" },
           { field: "gap:smallLine", title: "行间距" }
@@ -26855,9 +27005,10 @@
         rxGapRow("gap:bookRule", "与下分隔") +
         rxGapRow("gap:totalTop", "与上分隔", "rx-sep") +
         '<div class="rx-row"><span class="rx-lab">总计</span><div class="rx-checks">' +
-          '<label><input type="checkbox" data-flag="showCount">书籍本数</label>' +
-          '<label><input type="checkbox" data-flag="showMoney">总计金额</label>' +
-          '<label><input type="checkbox" data-flag="showTime">累计时长</label></div></div>' +
+          rxOrdCheck("showCount", "书籍本数") +
+          rxOrdCheck("showMoney", "总计金额") +
+          rxOrdCheck("showTime", "累计时长") +
+          rxOrdCheck("showWordSum", "累计字数") + "</div></div>" +
         rxFontBlock("totalLabel", null, "总计标题") +
         rxFontBlock("totalValue", [
           { field: "gap:totalLine", title: "行间距" }
@@ -27069,6 +27220,7 @@
         if (snap[key] === undefined) return;
         rxSettings[key] = JSON.parse(JSON.stringify(snap[key]));
       });
+      rxEnsureCheckOrders(rxSettings, snap);
       rxSettings.pad = Object.assign({ inner: 304, outer: 76, top: 18, bottom: 16, linkTB: true }, rxSettings.pad || {});
       rxNormalizeSpace(rxSettings, snap.ruleUnit !== "px");
       rxSettings.gaps = Object.assign({}, RX_FIXED_GAP, rxSettings.gaps || {});
@@ -27090,6 +27242,7 @@
       RX_STYLE_KEYS.forEach((key) => {
         rxSettings[key] = JSON.parse(JSON.stringify(def[key]));
       });
+      rxEnsureCheckOrders(rxSettings, def);
       rxSettings.gapsX2 = 2;
       rxSettings.styleId = "";
       rxPersist();
@@ -27208,6 +27361,7 @@
         root.querySelectorAll("[data-flag]").forEach((el) => {
           el.checked = !!rxSettings[el.getAttribute("data-flag")];
         });
+        rxPaintOrdChecks(root);
         paintShowYearChecks();
         root.querySelectorAll("select.rx-font-sel").forEach((sel) => {
           if (document.activeElement === sel) return;
@@ -28039,8 +28193,9 @@
           return;
         }
         if (el.getAttribute("data-flag")) {
-          rxSettings[el.getAttribute("data-flag")] = !!el.checked;
+          rxSetFlag(el.getAttribute("data-flag"), !!el.checked);
           rxPersist();
+          rxPaintSide();
           rxRenderPaper();
           return;
         }

@@ -7081,6 +7081,325 @@
       padding: 0;
     }
 
+    /* ── 报告模式：月份海报 ── */
+    @font-face {
+      font-family: "XiquejuzhentiJT";
+      src: url("/api/fonts/file?name=%E5%96%9C%E9%B9%8A%E8%81%9A%E7%8F%8D%E4%BD%93%E7%AE%80%E4%BD%93%E7%89%88");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+    }
+    .report-tools { display: none; }
+    body.mode-report {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    body.mode-report .cal-tools,
+    body.mode-report .books-tools,
+    body.mode-report .tickets-tools,
+    body.mode-report .receipt-tools,
+    body.mode-report #monthView,
+    body.mode-report #booksPort,
+    body.mode-report #receiptStage { display: none !important; }
+    body.mode-report .report-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px 16px;
+      padding: 0 20px 10px;
+      border-bottom: 1px solid var(--line);
+      background: var(--cell-out);
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 4;
+    }
+    body.mode-report,
+    html:has(body.mode-report),
+    body.mode-report .top,
+    body.mode-report main,
+    body.mode-report .tabs,
+    body.mode-report .report-tools {
+      background: var(--cell-out);
+    }
+    body.mode-report main {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+    .report-tools .cal-tools-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .report-tools button,
+    .report-tools .month-label {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 4.8px 12px;
+      font: inherit;
+      font-size: 12.6px;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      cursor: pointer;
+    }
+    .report-tools .month-label {
+      cursor: default;
+      min-width: 7.5em;
+      text-align: center;
+    }
+    .report-tools .cal-tools-group > button.on {
+      background: var(--week);
+      color: var(--on-accent);
+      border-color: var(--line);
+      box-shadow: inset 0 0 0 1px var(--paper);
+    }
+    .report-tools button:disabled { opacity: 0.45; cursor: default; }
+    .report-count-tool input:disabled {
+      opacity: 0.45;
+    }
+    #reportView {
+      display: none;
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+      position: relative;
+      background: var(--cell-out);
+    }
+    body.mode-report #reportView { display: block; }
+    body.mode-report.report-preview-on main { padding-bottom: 140px; }
+    body.mode-report:not(.report-preview-on) main { padding-bottom: 52px; }
+    #reportStage {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 28px;
+      padding: 24px 16px 32px;
+      box-sizing: border-box;
+    }
+    body.mode-report.report-scroll-off #reportStage { justify-content: center; }
+    .report-poster-slot {
+      flex: 0 0 auto;
+      transform-origin: top center;
+    }
+    .report-poster {
+      width: 1020px;
+      height: 1361px;
+      background: #f0eae5;
+      color: #47423f;
+      font-family: "XiquejuzhentiJT", "喜鹊聚珍体简体版", "Songti SC", serif;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(71, 66, 63, 0.12);
+    }
+    .report-poster-inner {
+      width: 1020px;
+      height: 1361px;
+      position: relative;
+      transform-origin: top left;
+    }
+    .report-poster-inner .rp-top {
+      position: absolute;
+      left: 74px;
+      right: 74px;
+      top: 52px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #bdb5ae;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+    }
+    .report-poster-inner .rp-top i {
+      flex: 1 1 auto;
+      height: 1px;
+      background: #d9d0c8;
+    }
+    .report-poster-inner .rp-hero {
+      position: absolute;
+      left: 74px;
+      right: 74px;
+      top: 108px;
+      height: 168px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .report-poster-inner .rp-hero-left {
+      display: flex;
+      align-items: flex-end;
+      gap: 18px;
+      min-width: 0;
+    }
+    .report-poster-inner .rp-month {
+      font-size: 104px;
+      line-height: 0.9;
+      color: #47423f;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .report-poster-inner .rp-when {
+      color: #898076;
+      padding-bottom: 8px;
+    }
+    .report-poster-inner .rp-range { font-size: 20px; line-height: 1.2; }
+    .report-poster-inner .rp-en {
+      margin-top: 8px;
+      font-size: 36px;
+      letter-spacing: 0.08em;
+      color: #bdb5ae;
+    }
+    .report-poster-inner .rp-stats {
+      text-align: right;
+      padding-bottom: 10px;
+      flex: 0 0 auto;
+    }
+    .report-poster-inner .rp-dur {
+      color: #bca471;
+      font-size: 48px;
+      line-height: 1.05;
+    }
+    .report-poster-inner .rp-sub {
+      margin-top: 10px;
+      color: #a89888;
+      font-size: 13px;
+    }
+    .report-poster-inner .rp-books {
+      position: absolute;
+      left: 74px;
+      right: 74px;
+      top: 292px;
+      bottom: 48px;
+      display: flex;
+      flex-direction: column;
+    }
+    .report-poster-inner .rp-row {
+      flex: 1 1 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 138px minmax(240px, 340px) 1fr;
+      gap: 22px;
+      align-items: center;
+      border-top: 1px solid #e4dcd3;
+      padding: 10px 0;
+    }
+    .report-poster-inner .rp-row:last-child { border-bottom: 1px solid #e4dcd3; }
+    .report-poster-inner.rp-sparse .rp-books { justify-content: flex-start; }
+    .report-poster-inner.rp-sparse .rp-row {
+      flex: 0 0 auto;
+      min-height: 236px;
+    }
+    .report-poster-inner .rp-cover {
+      width: 138px;
+      height: 100%;
+      max-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .report-poster-inner .rp-cover img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+    }
+    .report-poster-inner .rp-title {
+      font-size: 36px;
+      line-height: 1.15;
+      color: #47423f;
+    }
+    .report-poster-inner.rp-dense .rp-title { font-size: 22px; }
+    .report-poster-inner.rp-dense .rp-by { font-size: 13px; margin-top: 4px; }
+    .report-poster-inner.rp-dense .rp-meta { font-size: 13px; margin-top: 4px; }
+    .report-poster-inner.rp-dense .rp-excerpt { font-size: 13px; line-height: 1.35; }
+    .report-poster-inner.rp-dense .rp-cover { width: 72px; max-height: 96px; }
+    .report-poster-inner.rp-dense .rp-row { grid-template-columns: 72px minmax(140px, 200px) 1fr; gap: 12px; padding: 4px 0; }
+    .report-poster-inner .rp-by {
+      margin-top: 10px;
+      font-size: 16px;
+      color: #b7aa9a;
+    }
+    .report-poster-inner .rp-meta {
+      margin-top: 12px;
+      font-size: 17px;
+      color: #bca471;
+    }
+    .report-poster-inner .rp-excerpt {
+      font-size: 20px;
+      line-height: 1.55;
+      color: #898076;
+      white-space: pre-wrap;
+      align-self: center;
+    }
+    .report-poster-inner .rp-empty {
+      margin: auto;
+      color: #bdb5ae;
+      font-size: 22px;
+      text-align: center;
+    }
+    #reportThumbs {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 52px;
+      z-index: 6;
+      height: 88px;
+      padding: 8px 12px;
+      box-sizing: border-box;
+      background: rgba(245, 241, 235, 0.96);
+      border-top: 1px solid var(--line);
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 8px;
+      align-items: center;
+    }
+    body.mode-report.report-preview-on #reportThumbs { display: flex; }
+    .report-thumb {
+      flex: 0 0 auto;
+      width: 48px;
+      height: 64px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      background: #f0eae5;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .report-thumb.on {
+      border-color: var(--date);
+      box-shadow: 0 0 0 1px var(--date);
+    }
+    .report-thumb canvas,
+    .report-thumb .report-thumb-face {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+    .report-thumb-face {
+      background: #f0eae5;
+      color: #898076;
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4px;
+      box-sizing: border-box;
+    }
+
   </style>
   <script>window.__PLANNER_PAD__=null;</script>
   <script>window.__UI_FONT__=null;</script>
@@ -7612,6 +7931,54 @@
         <div class="cal-foot"></div>
       </article>
     </template>
+    <div class="report-tools" id="reportTools" aria-label="报告工具">
+      <div class="cal-tools-group">
+        <button type="button" class="cal-nav" id="reportPrev" title="上个月">‹ 上月</button>
+        <div class="month-label cal-nav" id="reportMonthLabel"></div>
+        <button type="button" class="cal-nav" id="reportNext" title="下个月">下月 ›</button>
+      </div>
+      <div class="cal-tools-group">
+        <button type="button" class="cal-nav on" id="reportScrollBtn" title="连续滚动海报" aria-pressed="true">滚动</button>
+        <button type="button" class="cal-nav" id="reportCountBtn" title="按下后每个月一张海报，条数不可编辑" aria-pressed="false">条数</button>
+        <label class="wall-size-tool report-count-tool" title="每张海报显示的书数">
+          <span class="wall-size-field">
+            <input type="number" id="reportCount" min="1" max="12" step="1" value="4" inputmode="numeric" aria-label="每张海报书数" />
+            <span class="wall-size-x">本</span>
+          </span>
+        </label>
+        <div class="status-filter" id="reportStatusFilter" data-status-scope="report">
+          <button type="button" class="status-filter-btn" aria-haspopup="true" aria-expanded="false" title="按阅读状态筛选">▼ 全部</button>
+          <div class="status-filter-menu" role="group" aria-label="阅读状态">
+            <label><input type="checkbox" data-status-key="all" checked><span class="status-filter-opt">全部</span></label>
+            <label><input type="checkbox" data-status-key="finished" checked><span class="status-filter-opt">读完</span></label>
+            <label><input type="checkbox" data-status-key="reading" checked><span class="status-filter-opt">在读</span></label>
+            <label><input type="checkbox" data-status-key="abandoned" checked><span class="status-filter-opt">弃读</span></label>
+          </div>
+        </div>
+      </div>
+      <div class="cal-tools-group">
+        <div class="wall-size-tool" title="报告输出分辨率（逻辑像素）与放大倍率；实际 PNG 为宽×倍率 × 高×倍率">
+          <input type="number" id="reportMag" min="1" max="4" step="1" value="1" inputmode="numeric" aria-label="放大倍率" title="放大倍率" />
+          <span class="wall-size-x">×</span>
+          <input type="number" id="reportW" min="320" step="1" value="1020" inputmode="numeric" aria-label="报告宽" />
+          <span class="wall-size-x">×</span>
+          <input type="number" id="reportH" min="200" step="1" value="1361" inputmode="numeric" aria-label="报告高" />
+        </div>
+      </div>
+      <div class="cal-tools-group">
+        <label class="wall-size-tool view-zoom-tool" title="视图缩放：100% 为适应窗口">
+          <span class="wall-size-field">
+            <input type="number" id="reportViewZoom" min="2" max="400" step="1" value="100" inputmode="numeric" aria-label="视图缩放百分比" />
+            <span class="wall-size-x">%</span>
+          </span>
+        </label>
+        <button type="button" class="cal-nav on" id="reportPreviewBtn" title="显示底部缩略图" aria-pressed="true">预览</button>
+        <button type="button" id="reportSaveBtn" title="保存当前海报">保存</button>
+      </div>
+    </div>
+    <div id="reportView">
+      <div id="reportStage"></div>
+    </div>
     <div class="receipt-tools" id="receiptTools" aria-label="小票工具"></div>
     <div id="receiptStage">
       <aside id="receiptSide" aria-label="小票样式">
@@ -7620,8 +7987,10 @@
       <div id="receiptPreview"><div id="rxPaperZoom"><div id="rxPaper" class="rx-paper"></div></div></div>
     </div>
   </main>
+  <div id="reportThumbs" aria-label="报告缩略图"></div>
   <div class="tabs">
     <button class="tab active" id="tabMonth">月历</button>
+    <button class="tab" id="tabReport">报告</button>
     <button class="tab" id="tabBooks">卡片</button>
     <button class="tab" id="tabTickets">票根</button>
     <button class="tab" id="tabReceipt">小票</button>
@@ -8279,6 +8648,8 @@
         }
       } else if (scopeOrTickets === "receipt") {
         list = books.filter((book) => bookFlags(book).receipt);
+      } else if (scopeOrTickets === "report") {
+        list = typeof reportMonthBooks === "function" ? reportMonthBooks({ ignoreStatus: true }) : [];
       } else {
         const forTickets = scopeOrTickets === true || scopeOrTickets === "tickets" || scopeOrTickets === "receipt";
         list = visibleBooks(books, { forTickets: !!forTickets, ignoreStatus: true });
@@ -8899,7 +9270,7 @@
     }
     function statusFilterScopeOf(root) {
       const raw = root && root.getAttribute("data-status-scope");
-      if (raw === "tickets" || raw === "receipt" || raw === "calendar") return raw;
+      if (raw === "tickets" || raw === "receipt" || raw === "calendar" || raw === "report") return raw;
       return "cards";
     }
     function statusFilterState(scope) {
@@ -8911,6 +9282,9 @@
       }
       if (scope === "calendar") {
         return booksChrome.calStatusFilter || normalizeStatusFilter(null, "all");
+      }
+      if (scope === "report") {
+        return reportStatusFilter || normalizeStatusFilter(null, "all");
       }
       return booksChrome.statusFilter || normalizeStatusFilter(null, "all");
     }
@@ -8965,10 +9339,12 @@
       const tickets = scope === "tickets";
       const receipt = scope === "receipt";
       const calendar = scope === "calendar";
+      const report = scope === "report";
       const f = receipt
         ? ((rxSettings && rxSettings.status) || null)
-        : (tickets ? booksChrome.ticketStatusFilter
-          : (calendar ? booksChrome.calStatusFilter : booksChrome.statusFilter));
+        : (report ? reportStatusFilter
+          : (tickets ? booksChrome.ticketStatusFilter
+          : (calendar ? booksChrome.calStatusFilter : booksChrome.statusFilter)));
       if (!f) return;
       if (key === "all") {
         f.all = !!checked;
@@ -8982,6 +9358,12 @@
         if (typeof rxPersist === "function") rxPersist();
         paintStatusFilter();
         if (viewMode === "receipt" && typeof rxRenderPaper === "function") rxRenderPaper();
+        return;
+      }
+      if (report) {
+        persistReportStatusFilter();
+        paintStatusFilter();
+        if (viewMode === "report" && typeof renderReport === "function") renderReport();
         return;
       }
       persistBooksChrome();
@@ -9003,7 +9385,7 @@
     }
     let viewMode = params.get("mode") || storedView.mode || "month";
     if (viewMode === "prev-recent") viewMode = "recent";
-    if (viewMode !== "books" && viewMode !== "tickets" && viewMode !== "receipt" && viewMode !== "recent" && viewMode !== "track") viewMode = "month";
+    if (viewMode !== "books" && viewMode !== "tickets" && viewMode !== "receipt" && viewMode !== "recent" && viewMode !== "track" && viewMode !== "report") viewMode = "month";
     let recentOffset = 0;
     let recentMaxOffset = 0;
     let recentMinOffset = -2; // future placeholders: -1, -2
@@ -14002,6 +14384,7 @@
       const next = mode === "books" ? "books"
         : mode === "tickets" ? "tickets"
         : mode === "receipt" ? "receipt"
+        : mode === "report" ? "report"
         : mode === "track" ? "track"
         : mode === "recent" ? "recent"
         : "month";
@@ -14043,6 +14426,8 @@
       // Bottom「月历」covers month / recent / track (日志|周期|月历 segment).
       const calTab = viewMode === "month" || viewMode === "recent" || viewMode === "track";
       document.getElementById("tabMonth").classList.toggle("active", calTab);
+      const tabReport = document.getElementById("tabReport");
+      if (tabReport) tabReport.classList.toggle("active", viewMode === "report");
       document.getElementById("tabBooks").classList.toggle("active", viewMode === "books");
       const tabTickets = document.getElementById("tabTickets");
       if (tabTickets) tabTickets.classList.toggle("active", viewMode === "tickets");
@@ -14055,6 +14440,7 @@
       document.body.classList.toggle("mode-books", viewMode === "books");
       document.body.classList.toggle("mode-tickets", viewMode === "tickets");
       document.body.classList.toggle("mode-receipt", viewMode === "receipt");
+      document.body.classList.toggle("mode-report", viewMode === "report");
       if (viewMode !== "receipt") {
         document.body.classList.remove("receipt-side-off");
         const hsb = document.getElementById("menu");
@@ -14149,6 +14535,7 @@
         if (mainEl) mainEl.scrollTop = 0;
       }
       if (viewMode === "receipt" && typeof paintReceiptMode === "function") paintReceiptMode();
+      if (typeof paintReportMode === "function") paintReportMode();
     }
     let viewTimer = null;
     function lastViewPayload() {
@@ -14234,9 +14621,9 @@
       // POST on refresh). Never clobber a local mode/calKind with a stale server value.
       const localMode = String((storedView && storedView.mode) || "").trim();
       const hasLocalMode = localMode === "books" || localMode === "tickets" || localMode === "receipt" || localMode === "recent"
-        || localMode === "month" || localMode === "track";
+        || localMode === "month" || localMode === "track" || localMode === "report";
       if (!urlHasMode && !hasLocalMode
-          && (src.mode === "books" || src.mode === "tickets" || src.mode === "receipt" || src.mode === "recent" || src.mode === "month" || src.mode === "track")) {
+          && (src.mode === "books" || src.mode === "tickets" || src.mode === "receipt" || src.mode === "recent" || src.mode === "month" || src.mode === "track" || src.mode === "report")) {
         viewMode = src.mode;
       }
       let hasLocalCalKind = false;
@@ -18993,10 +19380,534 @@
       document.getElementById("status").textContent = loginLine(st.weread);
     }
 
+    const REPORT_MONTHS = ["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
+    const REPORT_MONTHS_EN = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+    const REPORT_OPEN_PUNCT = "（「『《〈【〔〖“‘\"'([{";
+    const REPORT_CLOSE_PUNCT = "）)」』》〉】〕〗”’\"')]}" + "，。、；：！？,.!?;:…—";
+    let reportStatusFilter = loadReportStatusFilter();
+    let reportScrollOn = loadReportFlag("readingLogReportScroll", true);
+    let reportCountOn = loadReportFlag("readingLogReportCountOn", false);
+    let reportPreviewOn = loadReportFlag("readingLogReportPreview", true);
+    let reportBooksPer = loadReportBooksPer();
+    let reportZoomPct = loadReportZoom();
+    let reportPages = [];
+    let reportPageIndex = 0;
+    let reportExcerptMap = {};
+    let reportRangeStats = { totalMinutes: 0, avgMinutes: 0, totalWords: 0 };
+    let reportLoadGen = 0;
+    function loadReportFlag(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw === "1") return true;
+        if (raw === "0") return false;
+      } catch (e) {}
+      return !!fallback;
+    }
+    function persistReportFlag(key, on) {
+      try { localStorage.setItem(key, on ? "1" : "0"); } catch (e) {}
+    }
+    function loadReportStatusFilter() {
+      try {
+        const raw = localStorage.getItem("readingLogReportStatus");
+        if (raw) return normalizeStatusFilter(JSON.parse(raw), "all");
+      } catch (e) {}
+      return normalizeStatusFilter(null, "all");
+    }
+    function persistReportStatusFilter() {
+      try { localStorage.setItem("readingLogReportStatus", JSON.stringify(reportStatusFilter)); } catch (e) {}
+    }
+    function loadReportBooksPer() {
+      try {
+        const raw = localStorage.getItem("readingLogReportBooksPer");
+        if (raw == null || raw === "") return 4;
+        const n = Number(raw);
+        if (Number.isFinite(n)) return Math.max(1, Math.min(12, Math.round(n)));
+      } catch (e) {}
+      return 4;
+    }
+    function persistReportBooksPer() {
+      try { localStorage.setItem("readingLogReportBooksPer", String(reportBooksPer)); } catch (e) {}
+    }
+    function loadReportZoom() {
+      try {
+        const raw = localStorage.getItem("readingLogReportZoom");
+        if (raw == null || raw === "") return 100;
+        const n = Number(raw);
+        if (Number.isFinite(n)) return Math.max(2, Math.min(400, Math.round(n)));
+      } catch (e) {}
+      return 100;
+    }
+    function persistReportZoom() {
+      try { localStorage.setItem("readingLogReportZoom", String(reportZoomPct)); } catch (e) {}
+    }
+    function reportSize() {
+      const magEl = document.getElementById("reportMag");
+      const wEl = document.getElementById("reportW");
+      const hEl = document.getElementById("reportH");
+      let mag = Math.round(Number(magEl && magEl.value) || 1);
+      let w = Math.round(Number(wEl && wEl.value) || 1020);
+      let h = Math.round(Number(hEl && hEl.value) || 1361);
+      mag = Math.max(1, Math.min(4, mag));
+      w = Math.max(320, w);
+      h = Math.max(200, h);
+      return { mag: mag, w: w, h: h };
+    }
+    function persistReportSize() {
+      const size = reportSize();
+      try {
+        localStorage.setItem("readingLogReportMag", String(size.mag));
+        localStorage.setItem("readingLogReportW", String(size.w));
+        localStorage.setItem("readingLogReportH", String(size.h));
+      } catch (e) {}
+    }
+    function restoreReportSizeInputs() {
+      const magEl = document.getElementById("reportMag");
+      const wEl = document.getElementById("reportW");
+      const hEl = document.getElementById("reportH");
+      try {
+        const magRaw = localStorage.getItem("readingLogReportMag");
+        const wRaw = localStorage.getItem("readingLogReportW");
+        const hRaw = localStorage.getItem("readingLogReportH");
+        const mag = Number(magRaw);
+        const w = Number(wRaw);
+        const h = Number(hRaw);
+        if (magEl && magRaw && Number.isFinite(mag) && mag >= 1) magEl.value = String(Math.max(1, Math.min(4, Math.round(mag))));
+        if (wEl && wRaw && Number.isFinite(w) && w >= 320) wEl.value = String(Math.round(w));
+        if (hEl && hRaw && Number.isFinite(h) && h >= 200) hEl.value = String(Math.round(h));
+      } catch (e) {}
+    }
+    function reportMonthBooks(opts) {
+      const ignoreStatus = !!(opts && opts.ignoreStatus);
+      const books = (bookData && bookData.books) || [];
+      const key = year + "-" + pad(month);
+      const list = books.filter((book) => {
+        if (!bookIsFinished(book)) return false;
+        const fin = String(book.finishDate || "").slice(0, 7);
+        if (fin !== key) return false;
+        if (!ignoreStatus && !statusFilterAllows(book, reportStatusFilter)) return false;
+        return true;
+      });
+      list.sort((a, b) => {
+        const da = String(a.finishDate || "");
+        const db = String(b.finishDate || "");
+        if (da !== db) return da < db ? -1 : 1;
+        return String(a.title || "").localeCompare(String(b.title || ""), "zh");
+      });
+      return list;
+    }
+    function reportDurationLabel(minutes) {
+      const total = Math.max(0, Math.floor(Number(minutes) || 0));
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      if (h <= 0) return m + "分钟";
+      if (m === 0) return h + "小时";
+      return h + "小时" + m + "分钟";
+    }
+    function reportBookDurationLabel(seconds) {
+      return reportDurationLabel(Math.floor((Number(seconds) || 0) / 60));
+    }
+    function reportWordsLabel(n) {
+      const wan = (Number(n) || 0) / 10000;
+      const text = (Math.round(wan * 10) / 10).toFixed(1).replace(/\.0$/, "");
+      return text + "万字";
+    }
+    function reportByline(book) {
+      const author = String((book && book.author) || "").trim();
+      const translator = String((book && book.translator) || "").trim();
+      if (author && translator) return author + " | " + translator;
+      return author || translator || "";
+    }
+    function wrapReportExcerpt(text, widthPx, font) {
+      const raw = String(text || "").trim();
+      if (!raw) return "";
+      const canvas = wrapReportExcerpt._c || (wrapReportExcerpt._c = document.createElement("canvas"));
+      const ctx = canvas.getContext("2d");
+      ctx.font = font || "20px XiquejuzhentiJT, serif";
+      const chars = Array.from(raw);
+      const lines = [];
+      let line = "";
+      const widthOf = (s) => ctx.measureText(s).width;
+      chars.forEach((ch) => {
+        const next = line + ch;
+        if (line && widthOf(next) > widthPx) {
+          lines.push(line);
+          line = ch;
+        } else {
+          line = next;
+        }
+      });
+      if (line) lines.push(line);
+      for (let i = 0; i < lines.length - 1; i++) {
+        let cur = lines[i];
+        let nxt = lines[i + 1];
+        while (cur && REPORT_OPEN_PUNCT.indexOf(cur.charAt(cur.length - 1)) >= 0) {
+          nxt = cur.charAt(cur.length - 1) + nxt;
+          cur = cur.slice(0, -1);
+        }
+        while (nxt && REPORT_CLOSE_PUNCT.indexOf(nxt.charAt(0)) >= 0 && cur) {
+          cur += nxt.charAt(0);
+          nxt = nxt.slice(1);
+        }
+        lines[i] = cur;
+        lines[i + 1] = nxt;
+      }
+      return lines.filter(Boolean).slice(0, 5).join("\n");
+    }
+    function chunkReportBooks(books) {
+      if (reportCountOn) return [books.slice()];
+      const n = Math.max(1, reportBooksPer);
+      const pages = [];
+      for (let i = 0; i < books.length; i += n) pages.push(books.slice(i, i + n));
+      return pages.length ? pages : [[]];
+    }
+    function paintReportChrome() {
+      const label = document.getElementById("reportMonthLabel");
+      if (label) label.textContent = year + "年" + month + "月";
+      const prev = document.getElementById("reportPrev");
+      const next = document.getElementById("reportNext");
+      if (prev) prev.disabled = ymStamp(year, month) <= ymStamp(CAL_START_Y, CAL_START_M);
+      if (next) next.disabled = false;
+      const scrollBtn = document.getElementById("reportScrollBtn");
+      if (scrollBtn) {
+        scrollBtn.classList.toggle("on", reportScrollOn);
+        scrollBtn.setAttribute("aria-pressed", reportScrollOn ? "true" : "false");
+      }
+      const countBtn = document.getElementById("reportCountBtn");
+      const countInp = document.getElementById("reportCount");
+      if (countBtn) {
+        countBtn.classList.toggle("on", reportCountOn);
+        countBtn.setAttribute("aria-pressed", reportCountOn ? "true" : "false");
+      }
+      if (countInp) {
+        countInp.disabled = !!reportCountOn;
+        countInp.value = String(reportBooksPer);
+      }
+      const previewBtn = document.getElementById("reportPreviewBtn");
+      if (previewBtn) {
+        previewBtn.classList.toggle("on", reportPreviewOn);
+        previewBtn.setAttribute("aria-pressed", reportPreviewOn ? "true" : "false");
+      }
+      const zoomEl = document.getElementById("reportViewZoom");
+      if (zoomEl) zoomEl.value = String(reportZoomPct);
+      document.body.classList.toggle("report-scroll-off", !reportScrollOn);
+      document.body.classList.toggle("report-preview-on", !!reportPreviewOn && viewMode === "report");
+    }
+    function paintReportMode() {
+      paintReportChrome();
+      if (viewMode !== "report") {
+        document.body.classList.remove("report-preview-on");
+      }
+    }
+    function reportPosterHtml(pageBooks, pageIndex, pageCount) {
+      const size = reportSize();
+      const dim = new Date(year, month, 0).getDate();
+      const finishedCount = reportMonthBooks({ ignoreStatus: true }).length;
+      const dur = reportDurationLabel(reportRangeStats.totalMinutes);
+      const avg = Math.max(0, Math.round(Number(reportRangeStats.avgMinutes) || 0));
+      const words = statsWordsWanLabel(reportRangeStats.totalWords);
+      const rows = (pageBooks || []).map((book) => {
+        const excerpt = (reportExcerptMap[book.id] && reportExcerptMap[book.id].text) || "";
+        const cover = coverSrc(book.cover);
+        return (
+          '<div class="rp-row">' +
+            '<div class="rp-cover">' + (cover ? '<img alt="" src="' + escapeHtml(cover) + '">' : "") + "</div>" +
+            '<div class="rp-info">' +
+              '<div class="rp-title">' + escapeHtml(book.title || "") + "</div>" +
+              '<div class="rp-by">' + escapeHtml(reportByline(book)) + "</div>" +
+              '<div class="rp-meta">' + escapeHtml(reportWordsLabel(book.wordCount) + " · " + reportBookDurationLabel(book.seconds)) + "</div>" +
+            "</div>" +
+            '<div class="rp-excerpt" data-excerpt="' + escapeHtml(excerpt) + '"></div>' +
+          "</div>"
+        );
+      }).join("");
+      return (
+        '<article class="report-poster" data-page="' + pageIndex + '" style="width:' + size.w + "px;height:" + size.h + 'px">' +
+          '<div class="report-poster-inner' + ((pageBooks && pageBooks.length > 4) ? " rp-dense" : "") + ((pageBooks && pageBooks.length > 0 && pageBooks.length < 3) ? " rp-sparse" : "") + '" style="transform:scale(' + (size.w / 1020) + "," + (size.h / 1361) + ')">' +
+          '<div class="rp-top"><span>' + year + ' 书历年报</span><i></i><span>READING LOG</span></div>' +
+          '<div class="rp-hero"><div class="rp-hero-left">' +
+            '<div class="rp-month">' + REPORT_MONTHS[month - 1] + "</div>" +
+            '<div class="rp-when"><div class="rp-range">' + year + "." + month + ".1 ~ " + year + "." + month + "." + dim + "</div>" +
+            '<div class="rp-en">' + REPORT_MONTHS_EN[month - 1] + "</div></div></div>" +
+            '<div class="rp-stats"><div class="rp-dur">' + escapeHtml(dur) + "</div>" +
+            '<div class="rp-sub">日均阅读' + avg + "分钟 · 读完" + finishedCount + "本 · 阅读" + words + "万字</div></div>" +
+          "</div>" +
+          '<div class="rp-books">' + (rows || '<div class="rp-empty">' + (reportMonthBooks({ ignoreStatus: true }).length ? "没有符合筛选的书" : "这个月还没有读完的书") + "</div>") + "</div>" +
+          "</div></article>"
+      );
+    }
+    function applyReportExcerptWrap(root) {
+      (root || document).querySelectorAll(".rp-excerpt").forEach((el) => {
+        const text = el.getAttribute("data-excerpt") || "";
+        const width = Math.max(80, el.clientWidth || 360);
+        const dense = !!(el.closest && el.closest(".rp-dense"));
+        el.textContent = wrapReportExcerpt(text, width, (dense ? "13px" : "20px") + " XiquejuzhentiJT, serif");
+      });
+    }
+    function layoutReportScale() {
+      const view = document.getElementById("reportView");
+      const size = reportSize();
+      if (!view) return;
+      const availW = Math.max(120, view.clientWidth - 32);
+      let availH = Math.max(120, view.clientHeight - 32);
+      const thumbs = document.getElementById("reportThumbs");
+      if (reportPreviewOn && thumbs && getComputedStyle(thumbs).display !== "none") {
+        const overlap = view.getBoundingClientRect().bottom - thumbs.getBoundingClientRect().top;
+        if (overlap > 0) availH = Math.max(120, availH - overlap);
+      }
+      const fit = Math.min(availW / size.w, availH / size.h, 1);
+      const scale = fit * (reportZoomPct / 100);
+      document.querySelectorAll("#reportStage .report-poster-slot").forEach((slot) => {
+        slot.style.width = Math.round(size.w * scale) + "px";
+        slot.style.height = Math.round(size.h * scale) + "px";
+        const poster = slot.querySelector(".report-poster");
+        if (poster) {
+          poster.style.transform = "scale(" + scale + ")";
+          poster.style.transformOrigin = "top left";
+        }
+      });
+    }
+    function paintReportThumbs() {
+      const bar = document.getElementById("reportThumbs");
+      if (!bar) return;
+      bar.innerHTML = "";
+      if (!reportPreviewOn || viewMode !== "report") return;
+      reportPages.forEach((page, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "report-thumb" + (idx === reportPageIndex ? " on" : "");
+        btn.title = "第" + (idx + 1) + "张";
+        const src = document.querySelector('#reportStage .report-poster[data-page="' + idx + '"]');
+        if (src) {
+          const clone = src.cloneNode(true);
+          clone.removeAttribute("data-page");
+          clone.style.transform = "scale(" + (48 / Math.max(1, reportSize().w)) + ")";
+          clone.style.width = reportSize().w + "px";
+          clone.style.height = reportSize().h + "px";
+          clone.style.transformOrigin = "top left";
+          clone.style.boxShadow = "none";
+          btn.appendChild(clone);
+        } else {
+          const face = document.createElement("div");
+          face.className = "report-thumb-face";
+          face.textContent = REPORT_MONTHS[month - 1] + (reportPages.length > 1 ? " " + (idx + 1) : "");
+          btn.appendChild(face);
+        }
+        btn.onclick = () => showReportPage(idx, true);
+        bar.appendChild(btn);
+      });
+      const current = bar.querySelector(".report-thumb.on");
+      if (current && current.scrollIntoView) current.scrollIntoView({ inline: "center", block: "nearest" });
+    }
+    function showReportPage(index, scroll) {
+      if (!reportPages.length) return;
+      reportPageIndex = Math.max(0, Math.min(reportPages.length - 1, index));
+      const stage = document.getElementById("reportStage");
+      if (!stage) return;
+      if (!reportScrollOn) {
+        renderReport();
+        return;
+      }
+      const slot = stage.querySelector('.report-poster-slot[data-page="' + reportPageIndex + '"]');
+      if (scroll && slot && slot.scrollIntoView) slot.scrollIntoView({ block: "center", behavior: "smooth" });
+      paintReportThumbs();
+    }
+    function shiftReportPoster(delta) {
+      showReportPage(reportPageIndex + delta, true);
+    }
+    function renderReport() {
+      const stage = document.getElementById("reportStage");
+      if (!stage) return;
+      paintReportChrome();
+      const books = reportMonthBooks();
+      reportPages = chunkReportBooks(books);
+      if (reportPageIndex >= reportPages.length) reportPageIndex = Math.max(0, reportPages.length - 1);
+      stage.innerHTML = reportPages.map((page, idx) => {
+        const hide = !reportScrollOn && idx !== reportPageIndex;
+        return '<div class="report-poster-slot" data-page="' + idx + '"' + (hide ? ' style="display:none"' : "") + ">" + reportPosterHtml(page, idx, reportPages.length) + "</div>";
+      }).join("");
+      layoutReportScale();
+      applyReportExcerptWrap(stage);
+      paintReportThumbs();
+      paintStatusFilter();
+    }
+    async function loadReport(doSync) {
+      const gen = ++reportLoadGen;
+      const status = document.getElementById("status");
+      if (status) status.textContent = "正在读取报告…";
+      try {
+        bookData = await api("/api/books");
+        const dim = new Date(year, month, 0).getDate();
+        const from = year + "-" + pad(month) + "-01";
+        const to = year + "-" + pad(month) + "-" + pad(dim);
+        async function paintReportData() {
+          const range = await api("/api/range?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to));
+          if (gen !== reportLoadGen || viewMode !== "report") return false;
+          reportRangeStats = {
+            totalMinutes: Number(range && range.totalMinutes) || 0,
+            avgMinutes: Number(range && range.avgMinutes) || 0,
+            totalWords: Number(range && range.totalWords) || 0
+          };
+          const books = reportMonthBooks({ ignoreStatus: true });
+          const ids = books.map((b) => b.id).filter(Boolean);
+          if (ids.length) {
+            try {
+              const payload = await api("/api/report/excerpts?ids=" + encodeURIComponent(ids.join(",")));
+              if (payload && payload.excerpts) reportExcerptMap = Object.assign({}, reportExcerptMap, payload.excerpts);
+            } catch (e) {}
+          }
+          if (gen !== reportLoadGen || viewMode !== "report") return false;
+          if (document.fonts && document.fonts.load) {
+            try { await document.fonts.load("20px XiquejuzhentiJT"); } catch (e) {}
+          }
+          reportPageIndex = 0;
+          renderReport();
+          return true;
+        }
+        if (!(await paintReportData())) return;
+        const syncInfo = await afterSyncStatus(doSync);
+        if (syncInfo && syncInfo.synced) {
+          bookData = await api("/api/books");
+          if (!(await paintReportData())) return;
+        }
+        if (status) {
+          try {
+            const st = await api("/api/status");
+            status.textContent = loginLine(st && st.weread);
+          } catch (e2) {
+            status.textContent = year + "年" + month + "月报告";
+          }
+        }
+        persistLastView();
+      } catch (e) {
+        showErr(e.message || "读取报告失败");
+        if (status) status.textContent = "读取失败";
+      }
+    }
+    async function shiftReportMonth(delta) {
+      const next = shiftYM(year, month, delta);
+      if (isBeforeStart(next.year, next.month)) return;
+      year = next.year;
+      month = next.month;
+      persistLastView();
+      await loadReport(false);
+    }
+    async function saveReportImage() {
+      const btn = document.getElementById("reportSaveBtn");
+      const prev = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "保存中"; }
+      try {
+        await ensureHtml2Canvas();
+        const size = reportSize();
+        const poster = document.querySelector('#reportStage .report-poster[data-page="' + reportPageIndex + '"]')
+          || document.querySelector("#reportStage .report-poster");
+        if (!poster) throw new Error("没有可保存的海报");
+        const host = document.createElement("div");
+        host.setAttribute("aria-hidden", "true");
+        host.style.cssText = "position:fixed;left:-14000px;top:0;width:" + size.w + "px;height:" + size.h + "px;background:#f0eae5;overflow:hidden;pointer-events:none;";
+        const clone = poster.cloneNode(true);
+        clone.removeAttribute("data-page");
+        clone.style.transform = "none";
+        clone.style.width = size.w + "px";
+        clone.style.height = size.h + "px";
+        clone.style.boxShadow = "none";
+        host.appendChild(clone);
+        document.body.appendChild(host);
+        let canvas;
+        try {
+          if (document.fonts && document.fonts.ready) await document.fonts.ready;
+          const images = Array.from(clone.querySelectorAll("img"));
+          await Promise.all(images.map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
+            img.onload = resolve;
+            img.onerror = resolve;
+          })));
+          canvas = await html2canvas(clone, {
+            scale: size.mag,
+            width: size.w,
+            height: size.h,
+            backgroundColor: "#f0eae5",
+            useCORS: true,
+            logging: false,
+            windowWidth: size.w,
+            windowHeight: size.h,
+            scrollX: 0,
+            scrollY: 0,
+            x: 0,
+            y: 0
+          });
+        } finally {
+          if (host.parentNode) host.parentNode.removeChild(host);
+        }
+        const blob = await canvasToPngBlob(canvas);
+        const name = "书历报告-" + year + "-" + pad(month) + "-" + (reportPageIndex + 1) + ".png";
+        const status = document.getElementById("status");
+        if (status) status.textContent = await savePngBlob(name, blob);
+      } catch (e) {
+        showErr(e.message || "保存失败");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prev || "保存"; }
+      }
+    }
+    function bindReportTools() {
+      restoreReportSizeInputs();
+      const prev = document.getElementById("reportPrev");
+      const next = document.getElementById("reportNext");
+      if (prev) prev.onclick = () => { shiftReportMonth(-1).catch((e) => showErr(e.message)); };
+      if (next) next.onclick = () => { shiftReportMonth(1).catch((e) => showErr(e.message)); };
+      const scrollBtn = document.getElementById("reportScrollBtn");
+      if (scrollBtn) scrollBtn.onclick = () => {
+        reportScrollOn = !reportScrollOn;
+        persistReportFlag("readingLogReportScroll", reportScrollOn);
+        renderReport();
+      };
+      const countBtn = document.getElementById("reportCountBtn");
+      if (countBtn) countBtn.onclick = () => {
+        reportCountOn = !reportCountOn;
+        persistReportFlag("readingLogReportCountOn", reportCountOn);
+        reportPageIndex = 0;
+        renderReport();
+      };
+      const countInp = document.getElementById("reportCount");
+      if (countInp) countInp.onchange = () => {
+        reportBooksPer = Math.max(1, Math.min(12, Math.round(Number(countInp.value) || 4)));
+        persistReportBooksPer();
+        reportPageIndex = 0;
+        renderReport();
+      };
+      ["reportMag", "reportW", "reportH"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.onchange = () => {
+          persistReportSize();
+          renderReport();
+        };
+      });
+      const zoomEl = document.getElementById("reportViewZoom");
+      if (zoomEl) zoomEl.onchange = () => {
+        reportZoomPct = Math.max(2, Math.min(400, Math.round(Number(zoomEl.value) || 100)));
+        persistReportZoom();
+        layoutReportScale();
+      };
+      const previewBtn = document.getElementById("reportPreviewBtn");
+      if (previewBtn) previewBtn.onclick = () => {
+        reportPreviewOn = !reportPreviewOn;
+        persistReportFlag("readingLogReportPreview", reportPreviewOn);
+        paintReportMode();
+        paintReportThumbs();
+        layoutReportScale();
+      };
+      const saveBtn = document.getElementById("reportSaveBtn");
+      if (saveBtn) saveBtn.onclick = () => { saveReportImage().catch((e) => showErr(e.message)); };
+      window.addEventListener("resize", () => {
+        if (viewMode === "report") layoutReportScale();
+      });
+    }
+    bindReportTools();
+
     function refresh(doSync) {
       if (viewMode === "books") return loadBooks(doSync);
       if (viewMode === "receipt") return loadReceipt(doSync);
       if (viewMode === "tickets") return loadTickets(doSync);
+      if (viewMode === "report") return loadReport(doSync);
       if (viewMode === "track") return loadTrack(doSync);
       if (viewMode === "recent") return loadRecent(doSync);
       return loadMonth(doSync);
@@ -20606,6 +21517,11 @@
       // Receipt window shift must not wait on monthBusy (calendar paging lock).
       if (viewMode === "receipt") {
         if (typeof receiptArrow === "function" && receiptArrow(prevKey)) ev.preventDefault();
+        return;
+      }
+      if (viewMode === "report") {
+        ev.preventDefault();
+        if (typeof shiftReportPoster === "function") shiftReportPoster(prevKey ? -1 : 1);
         return;
       }
       if (monthBusy) return;
@@ -24192,6 +25108,7 @@
       if (typeof paintOrientPick === "function") paintOrientPick();
       refresh(false).catch((e) => showErr(e.message));
     };
+    document.getElementById("tabReport").onclick = () => { setMode("report"); refresh(false).catch((e) => showErr(e.message)); };
     document.getElementById("tabBooks").onclick = () => { setMode("books"); refresh(false).catch((e) => showErr(e.message)); };
     document.getElementById("tabTickets").onclick = () => { setMode("tickets"); refresh(false).catch((e) => showErr(e.message)); };
     {

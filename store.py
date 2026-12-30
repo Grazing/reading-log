@@ -1702,7 +1702,7 @@ def last_view() -> dict:
     today = date.today()
     year, month = clamp_month(today.year, today.month)
     mode = str(obj.get("mode") or "month").strip().lower()
-    if mode not in ("month", "recent", "books", "track"):
+    if mode not in ("month", "recent", "books", "track", "tickets", "receipt", "report"):
         mode = "month"
     # Explicit calKind preferred; else infer only from calendar modes (not track/books).
     if mode in ("month", "recent"):
@@ -1728,7 +1728,7 @@ def set_last_view(body: dict | None) -> dict:
     today = date.today()
     fallback_year, fallback_month = clamp_month(today.year, today.month)
     mode = str(body.get("mode") or current.get("mode") or "month").strip().lower()
-    if mode not in ("month", "recent", "books", "track"):
+    if mode not in ("month", "recent", "books", "track", "tickets", "receipt", "report"):
         mode = "month"
     if body.get("calKind") is not None:
         cal_kind = _parse_cal_kind(body.get("calKind"), current.get("calKind") or "month")

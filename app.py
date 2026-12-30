@@ -65,6 +65,9 @@ _FONT_ALIAS = {
     "汇文明朝": ("汇文明朝体", "Huiwen-mincho", "汇文明朝"),
     "汇文明朝体": ("汇文明朝体", "Huiwen-mincho", "汇文明朝"),
     "Huiwen-mincho": ("Huiwen-mincho", "汇文明朝体", "汇文明朝"),
+    "XiquejuzhentiJT": ("喜鹊聚珍体简体版", "XiQueJuZhenTiJT_std", "XiquejuzhentiJT"),
+    "XiQueJuZhenTiJT_std": ("喜鹊聚珍体简体版", "XiQueJuZhenTiJT_std", "XiquejuzhentiJT"),
+    "喜鹊聚珍体简体版": ("喜鹊聚珍体简体版", "XiQueJuZhenTiJT_std", "XiquejuzhentiJT"),
 }
 
 def settings_public() -> dict:
@@ -453,6 +456,114 @@ def fetch_cover_bytes(url: str) -> tuple[bytes, str]:
     return body, ctype
 
 
+_EXCERPT_CACHE_PATH = store.DATA_DIR / "report-excerpts.json"
+_EXCERPT_LOCK = __import__("threading").Lock()
+
+
+def _load_excerpt_cache() -> dict:
+    try:
+        raw = json.loads(_EXCERPT_CACHE_PATH.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, dict) else {}
+    except Exception:
+        return {}
+
+
+def _save_excerpt_cache(cache: dict) -> None:
+    try:
+        _EXCERPT_CACHE_PATH.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _norm_title(title: str) -> str:
+    text = str(title or "")
+    text = re.sub(r"[《》〈〉「」『』【】\[\]（）()]", "", text)
+    text = re.sub(r"同名.*?原著", "", text)
+    text = re.sub(r"\s+", "", text)
+    return text.casefold()
+
+
+def _weread_id_for_book(book_id: str, title: str) -> str:
+    raw = str(book_id or "").strip()
+    if raw.startswith("weread:"):
+        return raw.split(":", 1)[1]
+    want = _norm_title(title)
+    if not want:
+        return ""
+    try:
+        with store.connect() as conn:
+            rows = conn.execute("SELECT id, title FROM books WHERE id LIKE 'weread:%'").fetchall()
+    except Exception:
+        return ""
+    exact = ""
+    partial = ""
+    for row in rows:
+        other = _norm_title(row["title"] if "title" in row.keys() else row[1])
+        rid = str(row["id"] if "id" in row.keys() else row[0])
+        wid = rid.split(":", 1)[1] if rid.startswith("weread:") else ""
+        if not wid or not other:
+            continue
+        if other == want:
+            exact = wid
+            break
+        if want in other or other in want:
+            partial = partial or wid
+    return exact or partial
+
+
+def _excerpt_for_book(book_id: str) -> dict:
+    title = ""
+    try:
+        with store.connect() as conn:
+            row = conn.execute("SELECT title FROM books WHERE id = ?", (book_id,)).fetchone()
+            if row:
+                title = str(row["title"] or "")
+    except Exception:
+        title = ""
+    wid = _weread_id_for_book(book_id, title)
+    if not wid:
+        return {"text": "", "source": ""}
+    personal = weread.personal_highlights(wid)
+    if personal:
+        return {"text": weread.pick_excerpt(personal), "source": "personal"}
+    best = weread.best_highlights(wid)
+    if best:
+        return {"text": weread.pick_excerpt(best), "source": "book"}
+    return {"text": "", "source": ""}
+
+
+def report_excerpts(ids: list[str]) -> dict:
+    wanted = []
+    seen = set()
+    for book_id in ids or []:
+        key = str(book_id or "").strip()
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        wanted.append(key)
+        if len(wanted) >= 40:
+            break
+    with _EXCERPT_LOCK:
+        cache = _load_excerpt_cache()
+    out = {}
+    dirty = False
+    for book_id in wanted:
+        hit = cache.get(book_id)
+        if isinstance(hit, dict) and "text" in hit:
+            out[book_id] = {"text": str(hit.get("text") or ""), "source": str(hit.get("source") or "")}
+            continue
+        item = _excerpt_for_book(book_id)
+        out[book_id] = item
+        cache[book_id] = item
+        dirty = True
+    if dirty:
+        with _EXCERPT_LOCK:
+            latest = _load_excerpt_cache()
+            latest.update(cache)
+            _save_excerpt_cache(latest)
+    return {"ok": True, "excerpts": out}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         try:
@@ -612,6 +723,15 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/books":
             self._json(200, store.books_payload())
+            return
+        if parsed.path == "/api/report/excerpts":
+            qs = parse_qs(parsed.query)
+            raw_ids = (qs.get("ids") or [""])[0]
+            ids = [part.strip() for part in raw_ids.split(",") if part.strip()]
+            try:
+                self._json(200, report_excerpts(ids))
+            except Exception as exc:
+                self._json(400, {"error": str(exc)})
             return
         if parsed.path == "/api/books/detail":
             qs = parse_qs(parsed.query)

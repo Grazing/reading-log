@@ -1321,3 +1321,71 @@ def shelf_books() -> list:
     if load_api_key():
         return parse_shelf(call_agent({"api_name": "/shelf/sync"}))
     raise SessionExpired("网页登录已过期，请重新扫码；或配置 WEREAD_API_KEY 以读取书架")
+
+
+def _clean_mark(text: str) -> str:
+    raw = str(text or "").replace("\u00a0", " ").replace("\r", " ").replace("\n", " ")
+    raw = re.sub(r"\s+", " ", raw).strip()
+    return raw
+
+
+def _mark_texts(items) -> list[str]:
+    out = []
+    seen = set()
+    for item in items or []:
+        if not isinstance(item, dict):
+            continue
+        text = _clean_mark(item.get("markText") or item.get("abstract") or "")
+        if len(text) < 8 or text in seen:
+            continue
+        seen.add(text)
+        out.append(text)
+    return out
+
+
+def personal_highlights(book_id: str) -> list[str]:
+    """Personal WeRead underlines for one book. Empty when the book has none."""
+    raw = str(book_id or "").strip()
+    if not raw or not load_api_key():
+        return []
+    try:
+        data = call_agent({"api_name": "/book/bookmarklist", "bookId": raw})
+    except Exception:
+        return []
+    return _mark_texts(data.get("updated") or [])
+
+
+def best_highlights(book_id: str) -> list[str]:
+    """Popular highlights: real sentences from the book, used when personal notes are empty."""
+    raw = str(book_id or "").strip()
+    if not raw or not load_api_key():
+        return []
+    try:
+        data = call_agent({"api_name": "/book/bestbookmarks", "bookId": raw, "chapterUid": 0})
+    except Exception:
+        return []
+    return _mark_texts(data.get("items") or [])
+
+
+def pick_excerpt(texts: list[str], limit: int = 88) -> str:
+    """Choose one real sentence-like highlight that fits a poster excerpt."""
+    cleaned = [_clean_mark(t) for t in (texts or []) if _clean_mark(t)]
+    if not cleaned:
+        return ""
+
+    def score(text: str) -> tuple:
+        n = len(text)
+        ends = 1 if text[-1:] in "。！？…”』」" else 0
+        fit = 1 if 28 <= n <= limit else 0
+        # Prefer a complete sentence that already fits the poster block.
+        return (fit, ends, -abs(n - 64), -n)
+
+    best = max(cleaned, key=score)
+    if len(best) <= limit:
+        return best
+    cut = best[:limit]
+    for sep in ("。", "！", "？", "…", "；"):
+        idx = cut.rfind(sep)
+        if idx >= 24:
+            return cut[: idx + 1]
+    return cut.rstrip("，、；： ") + "……"

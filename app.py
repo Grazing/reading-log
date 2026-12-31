@@ -70,6 +70,28 @@ _FONT_ALIAS = {
     "喜鹊聚珍体简体版": ("喜鹊聚珍体简体版", "XiQueJuZhenTiJT_std", "XiquejuzhentiJT"),
 }
 
+UPDATE_RELEASE_URL = "https://api.github.com/repos/Grazing/reading-log/releases/latest"
+
+
+def latest_release_tag() -> dict:
+    req = Request(
+        UPDATE_RELEASE_URL,
+        headers={
+            "Accept": "application/vnd.github+json",
+            "User-Agent": "reading-log",
+        },
+    )
+    try:
+        with urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        tag = str((data or {}).get("tag_name") or "").strip()
+        if not tag:
+            return {"ok": False, "error": "检查失败"}
+        return {"ok": True, "tag": tag}
+    except Exception:
+        return {"ok": False, "error": "检查失败"}
+
+
 def settings_public() -> dict:
     wall = store.wallpaper_target()
     return {
@@ -564,6 +586,42 @@ def report_excerpts(ids: list[str]) -> dict:
     return {"ok": True, "excerpts": out}
 
 
+_NOTES_CACHE = {"at": 0, "notes": 0}
+
+
+def coverwall_notes() -> dict:
+    now = time.time()
+    if _NOTES_CACHE["at"] and now - _NOTES_CACHE["at"] < 600:
+        return {"ok": True, "notes": int(_NOTES_CACHE["notes"] or 0)}
+    total = 0
+    last = None
+    try:
+        for _ in range(40):
+            payload = {"api_name": "/user/notebooks", "count": 100}
+            if last is not None:
+                payload["lastSort"] = last
+            page = weread.call_agent(payload)
+            books = page.get("books") or []
+            for item in books:
+                if not isinstance(item, dict):
+                    continue
+                total += int(item.get("noteCount") or 0)
+                total += int(item.get("reviewCount") or 0)
+                book = item.get("book") if isinstance(item.get("book"), dict) else {}
+                total += int(book.get("noteCount") or 0)
+            if not books or not int(page.get("hasMore") or 0):
+                break
+            sort = books[-1].get("sort") if isinstance(books[-1], dict) else None
+            if sort is None or sort == last:
+                break
+            last = sort
+    except Exception:
+        total = int(_NOTES_CACHE["notes"] or 0)
+    _NOTES_CACHE["at"] = now
+    _NOTES_CACHE["notes"] = total
+    return {"ok": True, "notes": int(total)}
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         try:
@@ -724,6 +782,12 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/api/books":
             self._json(200, store.books_payload())
             return
+        if parsed.path == "/api/coverwall/notes":
+            try:
+                self._json(200, coverwall_notes())
+            except Exception as exc:
+                self._json(400, {"error": str(exc)})
+            return
         if parsed.path == "/api/report/excerpts":
             qs = parse_qs(parsed.query)
             raw_ids = (qs.get("ids") or [""])[0]
@@ -840,6 +904,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if parsed.path == "/api/settings":
             self._json(200, settings_public())
+            return
+        if parsed.path == "/api/update":
+            self._json(200, latest_release_tag())
             return
 
         rel = parsed.path.lstrip("/") or "index.html"

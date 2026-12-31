@@ -3211,8 +3211,23 @@
       line-height: 1.7;
     }
     .settings-meta p { margin: 0; color: inherit; font-size: inherit; line-height: inherit; }
-    .settings-meta a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
-    .settings-meta a:hover { color: var(--muted); }
+    .settings-meta a,
+    .settings-meta .settings-meta-link {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .settings-meta a:hover,
+    .settings-meta .settings-meta-link:hover { color: var(--muted); }
+    .settings-meta .settings-meta-link {
+      border: 0;
+      background: none;
+      padding: 0;
+      margin: 0 0 0 8px;
+      font: inherit;
+      cursor: pointer;
+    }
+    .settings-meta .settings-update-result { margin-left: 8px; }
     .sync-time-list {
       display: flex;
       flex-wrap: wrap;
@@ -5555,6 +5570,16 @@
       box-sizing: border-box;
     }
     .tickets-tools button:hover { background: var(--btn); }
+    .tickets-tools .ticket-color-btn,
+    .coverwall-tools .coverwall-color-btn,
+    .report-tools .report-color-btn {
+      width: 28.8px !important;
+      min-width: 28.8px !important;
+      height: 28.8px !important;
+      min-height: 28.8px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+    }
     .tickets-tools .books-seg > button.on {
       background: var(--week);
       color: var(--on-accent);
@@ -6279,14 +6304,18 @@
     .ticket-empty {
       color: var(--ticket-ink-40, rgba(58, 50, 44, 0.4));
     }
-    #ticketPaletteMenu .ticket-swatch-row {
+    #ticketPaletteMenu .ticket-swatch-row,
+    #reportPaletteMenu .ticket-swatch-row,
+    #coverwallPaletteMenu .ticket-swatch-row {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
       align-items: center;
       padding: 10px 12px 4px;
     }
-    #ticketPaletteMenu .ticket-swatch-item {
+    #ticketPaletteMenu .ticket-swatch-item,
+    #reportPaletteMenu .ticket-swatch-item,
+    #coverwallPaletteMenu .ticket-swatch-item {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -6299,14 +6328,18 @@
       font-size: 11px;
       color: var(--ink);
     }
-    #ticketPaletteMenu .ticket-swatch {
+    #ticketPaletteMenu .ticket-swatch,
+    #reportPaletteMenu .ticket-swatch,
+    #coverwallPaletteMenu .ticket-swatch {
       width: 28px;
       height: 28px;
       border-radius: 8px;
       border: 1px solid var(--line);
       box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35);
     }
-    #ticketPaletteMenu .ticket-swatch-item.on .ticket-swatch {
+    #ticketPaletteMenu .ticket-swatch-item.on .ticket-swatch,
+    #reportPaletteMenu .ticket-swatch-item.on .ticket-swatch,
+    #coverwallPaletteMenu .ticket-swatch-item.on .ticket-swatch {
       box-shadow: 0 0 0 2px var(--date);
     }
     /* ── 小票模式：左侧编辑栏 + 右侧小票预览 ── */
@@ -6484,14 +6517,24 @@
       padding: 0 4px;
     }
     .receipt-tools input[type="date"] {
-      width: 124px;
-      height: 26px;
+      width: calc(101px + 1ch);
+      min-width: 0;
+      height: 28.8px;
+      padding: 4.8px 10px;
       border: 1px solid var(--line);
-      border-radius: 6px;
+      border-radius: 999px;
       background: var(--paper);
-      color: var(--books-ink);
-      font-size: 12px;
-      padding: 0 6px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.6px;
+      letter-spacing: 0.04em;
+      box-sizing: border-box;
+    }
+    body.compact-ui .receipt-tools input[type="date"] {
+      width: calc(88.4px + 1ch);
+      height: 25.6px;
+      padding: 4.8px 8px;
+      font-size: 10.8px;
     }
     .receipt-tools .books-zoom-tool { margin: 0; }
     .receipt-tools .books-zoom-tool input {
@@ -7089,8 +7132,9 @@
       font-style: normal;
       font-display: swap;
     }
-    .report-tools { display: none; }
-    body.mode-report {
+    .report-tools, .coverwall-tools { display: none; }
+    body.mode-report,
+    body.mode-coverwall {
       display: flex;
       flex-direction: column;
       height: 100%;
@@ -7100,15 +7144,28 @@
     body.mode-report .books-tools,
     body.mode-report .tickets-tools,
     body.mode-report .receipt-tools,
+    body.mode-report .coverwall-tools,
     body.mode-report #monthView,
     body.mode-report #booksPort,
-    body.mode-report #receiptStage { display: none !important; }
-    body.mode-report .report-tools {
+    body.mode-report #receiptStage,
+    body.mode-report #coverwallView { display: none !important; }
+    body.mode-coverwall .cal-tools,
+    body.mode-coverwall .books-tools,
+    body.mode-coverwall .tickets-tools,
+    body.mode-coverwall .receipt-tools,
+    body.mode-coverwall .report-tools,
+    body.mode-coverwall #monthView,
+    body.mode-coverwall #booksPort,
+    body.mode-coverwall #receiptStage,
+    body.mode-coverwall #reportView,
+    body.mode-coverwall #reportThumbs { display: none !important; }
+    body.mode-report .report-tools,
+    body.mode-coverwall .coverwall-tools {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px 16px;
-      padding: 0 20px 10px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      padding: 6px 20px 10px;
       border-bottom: 1px solid var(--line);
       background: var(--cell-out);
       flex: 0 0 auto;
@@ -7120,10 +7177,17 @@
     body.mode-report .top,
     body.mode-report main,
     body.mode-report .tabs,
-    body.mode-report .report-tools {
+    body.mode-report .report-tools,
+    body.mode-coverwall,
+    html:has(body.mode-coverwall),
+    body.mode-coverwall .top,
+    body.mode-coverwall main,
+    body.mode-coverwall .tabs,
+    body.mode-coverwall .coverwall-tools {
       background: var(--cell-out);
     }
-    body.mode-report main {
+    body.mode-report main,
+    body.mode-coverwall main {
       flex: 1 1 auto;
       min-height: 0;
       display: flex;
@@ -7131,220 +7195,380 @@
       padding: 0;
       overflow: hidden;
     }
-    .report-tools .cal-tools-group {
+    .report-tools .cal-tools-row,
+    .coverwall-tools .cal-tools-row {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      width: 100%;
+      min-height: 30.24px;
+    }
+    .report-tools .cal-tools-group,
+    .coverwall-tools .cal-tools-group {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .report-tools button,
-    .report-tools .month-label {
+    .report-tools button:not(.pad-link),
+    .coverwall-tools button:not(.pad-link) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       border: 1px solid var(--line);
       background: var(--paper);
       color: var(--ink);
       border-radius: 999px;
-      padding: 4.8px 12px;
+      padding: var(--tool-pill-pad-y) var(--tool-pill-pad-x);
+      min-height: var(--tool-pill-min-h);
       font: inherit;
-      font-size: 12.6px;
+      font-size: var(--tool-pill-font);
       letter-spacing: 0.04em;
       line-height: 1.2;
       cursor: pointer;
     }
-    .report-tools .month-label {
-      cursor: default;
-      min-width: 7.5em;
+    .report-tools .month-label,
+    .coverwall-tools .month-label {
+      min-width: 7.2em;
       text-align: center;
+      font-size: 14px;
+      color: var(--date);
+      letter-spacing: 0.04em;
+      cursor: default;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      min-height: 0;
+      border-radius: 0;
+      box-shadow: none;
     }
-    .report-tools .cal-tools-group > button.on {
+    .report-tools .cal-tools-group > button.on,
+    .coverwall-tools button.on:not(.pad-link) {
       background: var(--week);
       color: var(--on-accent);
       border-color: var(--line);
       box-shadow: inset 0 0 0 1px var(--paper);
     }
-    .report-tools button:disabled { opacity: 0.45; cursor: default; }
-    .report-count-tool input:disabled {
-      opacity: 0.45;
+    .report-tools button:disabled,
+    .coverwall-tools button:disabled { opacity: 0.45; cursor: default; }
+    .report-tools .wall-size-tool input,
+    .coverwall-tools .wall-size-tool input,
+    .report-tools .report-font-input,
+    .coverwall-tools .coverwall-font-input {
+      height: 28.8px;
+      min-height: 28.8px;
     }
-    #reportView {
+    .wall-size-tool input#reportMag,
+    .wall-size-tool input#coverwallMag {
+      width: 39.6px;
+    }
+    .bar-rows-tool input#reportCount,
+    .wall-size-tool input#coverwallMaxBooks {
+      width: 46.8px;
+    }
+    .report-tools input#reportCount:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .view-zoom-tool input#reportViewZoom,
+    .view-zoom-tool input#coverwallViewZoom {
+      width: 52.8px;
+      text-align: center;
+    }
+    .report-title-scale-tool {
+      margin-left: 18px;
+    }
+    .report-title-scale-tool input#reportTitleScale,
+    .report-title-gap-tool input#reportTitleGap {
+      width: 52.8px;
+      text-align: center;
+    }
+    .report-font-input,
+    .coverwall-font-input {
+      width: 132px;
+      padding: 4.8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.6px;
+    }
+    .report-color-btn,
+    .coverwall-color-btn,
+    .ticket-color-btn {
+      width: 28.8px;
+      min-width: 28.8px;
+      height: 28.8px;
+      min-height: 28.8px;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      background:
+        linear-gradient(135deg, var(--swatch-bg, var(--report-swatch, #fcf9f5)) 50%, var(--swatch-ink, var(--report-swatch-ink, #47423f)) 50%) !important;
+    }
+    .palette-saved-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 12px 0;
+      min-height: 20px;
+    }
+    .palette-saved-dot {
+      width: 20.16px;
+      height: 20.16px;
+      min-width: 20.16px;
+      min-height: 20.16px;
+      padding: 0 !important;
+      border: 1px solid var(--line);
+      border-radius: 50% !important;
+      cursor: pointer;
+    }
+    .palette-save-btn {
+      width: 24px;
+      min-width: 24px;
+      height: 24px;
+      min-height: 24px;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      margin-left: auto;
+    }
+    #reportPaletteMenu .hsb-foot,
+    #coverwallPaletteMenu .hsb-foot,
+    #ticketPaletteMenu .hsb-foot {
+      justify-content: flex-start;
+      padding-left: 22px;
+    }
+    #reportPaletteMenu .hsb-hex,
+    #coverwallPaletteMenu .hsb-hex,
+    #ticketPaletteMenu .hsb-hex {
+      margin-left: 0;
+    }
+    #reportView, #coverwallView {
       display: none;
       flex: 1 1 auto;
       min-height: 0;
       overflow: auto;
       position: relative;
-      background: var(--cell-out);
     }
-    body.mode-report #reportView { display: block; }
+    body.mode-report #reportView,
+    body.mode-coverwall #coverwallView { display: block; }
+    body.mode-report #reportView,
+    body.mode-coverwall #coverwallView { overflow: hidden; }
+    body.mode-report #reportStage,
+    body.mode-coverwall #coverwallStage {
+      height: 100%;
+      overflow: auto;
+    }
+    body.mode-report #reportView,
+    body.mode-report #reportThumbs,
+    body.mode-coverwall #coverwallView {
+      background: transparent;
+    }
+    body.mode-report #reportThumbs {
+      background: color-mix(in srgb, var(--date) calc(var(--preview-matte-opacity, 1) * 100%), transparent);
+    }
+    body.mode-report #reportView::before,
+    body.mode-coverwall #coverwallView::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--date);
+      opacity: var(--preview-matte-opacity, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
     body.mode-report.report-preview-on main { padding-bottom: 140px; }
-    body.mode-report:not(.report-preview-on) main { padding-bottom: 52px; }
-    #reportStage {
+    body.mode-report.report-scroll-on #reportStage { overflow: auto; }
+    body.mode-report:not(.report-preview-on) main,
+    body.mode-coverwall main { padding-bottom: 52px; }
+    #reportStage, #coverwallStage {
       min-height: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       gap: 28px;
-      padding: 24px 16px 32px;
+      padding: 8px 16px 20px;
       box-sizing: border-box;
+      position: relative;
+      z-index: 1;
     }
-    body.mode-report.report-scroll-off #reportStage { justify-content: center; }
-    .report-poster-slot {
+    #reportStage {
+      padding-top: 8px;
+      padding-bottom: 8px;
+    }
+    .report-poster-slot, .coverwall-slot {
       flex: 0 0 auto;
       transform-origin: top center;
     }
-    .report-poster {
-      width: 1020px;
-      height: 1361px;
-      background: #f0eae5;
-      color: #47423f;
-      font-family: "XiquejuzhentiJT", "喜鹊聚珍体简体版", "Songti SC", serif;
+    .report-poster, .coverwall-poster {
+      background: var(--rp-bg, #fcf9f5);
+      color: var(--rp-ink, #47423f);
+      font-family: var(--rp-font, "XiquejuzhentiJT", "喜鹊聚珍体简体版", "Songti SC", serif);
       position: relative;
       overflow: hidden;
       box-shadow: 0 10px 28px rgba(71, 66, 63, 0.12);
     }
     .report-poster-inner {
-      width: 1020px;
-      height: 1361px;
       position: relative;
-      transform-origin: top left;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      padding: var(--rp-pad-t, 52px) var(--rp-pad-r, 74px) var(--rp-pad-b, 48px) var(--rp-pad-l, 74px);
     }
     .report-poster-inner .rp-top {
-      position: absolute;
-      left: 74px;
-      right: 74px;
-      top: 52px;
       display: flex;
       align-items: center;
-      gap: 16px;
-      color: #bdb5ae;
+      gap: calc(16px * var(--rp-loose, 1));
+      color: var(--rp-muted, #bdb5ae);
       font-size: 18px;
       letter-spacing: 0.04em;
+      flex: 0 0 auto;
+      padding: calc(4px * var(--rp-loose, 1)) 0;
     }
     .report-poster-inner .rp-top i {
       flex: 1 1 auto;
       height: 1px;
-      background: #d9d0c8;
+      background: var(--rp-line, #d9d0c8);
+    }
+    .report-poster-inner .rp-hero-slot {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: stretch;
+      min-height: calc(168px * var(--rp-title-scale, 1) * var(--rp-loose, 1));
+      padding: var(--rp-title-gap-top, 18px) 0 var(--rp-title-gap, 22px);
     }
     .report-poster-inner .rp-hero {
-      position: absolute;
-      left: 74px;
-      right: 74px;
-      top: 108px;
-      height: 168px;
+      width: 100%;
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 24px;
+      gap: calc(24px * var(--rp-title-scale, 1));
     }
     .report-poster-inner .rp-hero-left {
       display: flex;
       align-items: flex-end;
-      gap: 18px;
-      min-width: 0;
+      gap: calc(18px * var(--rp-title-scale, 1));
+      flex: 0 0 auto;
+      min-width: auto;
+      text-align: left;
     }
     .report-poster-inner .rp-month {
-      font-size: 104px;
+      font-size: calc(104px * var(--rp-title-scale, 1));
       line-height: 0.9;
-      color: #47423f;
+      color: var(--rp-ink, #47423f);
       letter-spacing: 0.02em;
       white-space: nowrap;
     }
     .report-poster-inner .rp-when {
-      color: #898076;
-      padding-bottom: 8px;
+      color: var(--rp-muted, #898076);
+      padding-bottom: calc(8px * var(--rp-title-scale, 1));
+      text-align: left;
     }
-    .report-poster-inner .rp-range { font-size: 20px; line-height: 1.2; }
+    .report-poster-inner .rp-range { font-size: calc(20px * var(--rp-title-scale, 1)); line-height: 1.2; }
     .report-poster-inner .rp-en {
-      margin-top: 8px;
-      font-size: 36px;
+      margin-top: calc(8px * var(--rp-title-scale, 1));
+      font-size: calc(36px * var(--rp-title-scale, 1));
       letter-spacing: 0.08em;
-      color: #bdb5ae;
+      color: var(--rp-muted, #bdb5ae);
     }
     .report-poster-inner .rp-stats {
       text-align: right;
-      padding-bottom: 10px;
+      padding-bottom: calc(10px * var(--rp-title-scale, 1));
       flex: 0 0 auto;
+      margin-left: auto;
     }
     .report-poster-inner .rp-dur {
-      color: #bca471;
-      font-size: 48px;
+      color: var(--rp-accent, #bca471);
+      font-size: calc(48px * var(--rp-title-scale, 1));
       line-height: 1.05;
     }
     .report-poster-inner .rp-sub {
-      margin-top: 10px;
-      color: #a89888;
-      font-size: 13px;
+      margin-top: calc(10px * var(--rp-title-scale, 1));
+      color: var(--rp-muted, #a89888);
+      font-size: calc(13px * var(--rp-title-scale, 1));
     }
     .report-poster-inner .rp-books {
-      position: absolute;
-      left: 74px;
-      right: 74px;
-      top: 292px;
-      bottom: 48px;
+      flex: 1 1 auto;
+      min-height: 0;
       display: flex;
       flex-direction: column;
+      justify-content: flex-start;
     }
     .report-poster-inner .rp-row {
-      flex: 1 1 0;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: 138px minmax(240px, 340px) 1fr;
-      gap: 22px;
-      align-items: center;
-      border-top: 1px solid #e4dcd3;
-      padding: 10px 0;
-    }
-    .report-poster-inner .rp-row:last-child { border-bottom: 1px solid #e4dcd3; }
-    .report-poster-inner.rp-sparse .rp-books { justify-content: flex-start; }
-    .report-poster-inner.rp-sparse .rp-row {
       flex: 0 0 auto;
-      min-height: 236px;
+      height: var(--rp-row-h, 220px);
+      min-height: var(--rp-row-h, 220px);
+      display: grid;
+      grid-template-columns: var(--rp-cover-w, 137px) var(--rp-info-w, 340px) minmax(0, 1fr);
+      column-gap: var(--rp-gap-cover, 23.5px);
+      align-items: center;
+      border-top: 1px solid var(--rp-line, #e4dcd3);
+      padding: var(--rp-gap-y, 10px) 15px;
+      box-sizing: border-box;
+    }
+    .report-poster-inner .rp-row:last-child { border-bottom: 1px solid var(--rp-line, #e4dcd3); }
+    .report-poster.is-lianxu .report-poster-inner .rp-books {
+      flex: 0 0 auto;
+      justify-content: flex-start;
     }
     .report-poster-inner .rp-cover {
-      width: 138px;
-      height: 100%;
-      max-height: 200px;
+      width: var(--rp-cover-w, 137px);
+      height: var(--rp-cover-h, 184px);
       display: flex;
       align-items: center;
       justify-content: center;
     }
     .report-poster-inner .rp-cover img {
-      max-width: 100%;
-      max-height: 100%;
-      width: auto;
-      height: auto;
-      object-fit: contain;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      box-shadow: 0 0 0 1px var(--rp-ink-50, rgba(71, 66, 63, 0.5));
       display: block;
     }
+    .report-poster-inner .rp-info { text-align: left; min-width: 0; width: var(--rp-info-w, 340px); }
     .report-poster-inner .rp-title {
-      font-size: 36px;
-      line-height: 1.15;
-      color: #47423f;
+      font-size: var(--rp-title-size, 49px);
+      line-height: 1;
+      letter-spacing: -0.05em;
+      color: var(--rp-ink, #47423f);
     }
-    .report-poster-inner.rp-dense .rp-title { font-size: 22px; }
-    .report-poster-inner.rp-dense .rp-by { font-size: 13px; margin-top: 4px; }
-    .report-poster-inner.rp-dense .rp-meta { font-size: 13px; margin-top: 4px; }
-    .report-poster-inner.rp-dense .rp-excerpt { font-size: 13px; line-height: 1.35; }
-    .report-poster-inner.rp-dense .rp-cover { width: 72px; max-height: 96px; }
-    .report-poster-inner.rp-dense .rp-row { grid-template-columns: 72px minmax(140px, 200px) 1fr; gap: 12px; padding: 4px 0; }
     .report-poster-inner .rp-by {
-      margin-top: 10px;
-      font-size: 16px;
-      color: #b7aa9a;
+      margin-top: var(--rp-by-gap, 17px);
+      font-size: var(--rp-by-size, 17px);
+      line-height: 1;
+      color: var(--rp-small, #b7aa9a);
     }
     .report-poster-inner .rp-meta {
-      margin-top: 12px;
-      font-size: 17px;
-      color: #bca471;
+      margin-top: var(--rp-meta-gap, 23px);
+      font-size: var(--rp-meta-size, 17px);
+      line-height: 1;
+      color: var(--rp-accent, #bca471);
     }
     .report-poster-inner .rp-excerpt {
-      font-size: 20px;
-      line-height: 1.55;
-      color: #898076;
+      font-size: var(--rp-excerpt-size, 21px);
+      line-height: var(--rp-excerpt-lh, 1.38);
+      color: var(--rp-muted, #898076);
       white-space: pre-wrap;
       align-self: center;
+      justify-self: start;
+      text-align: left;
+      width: var(--rp-excerpt-w, 480px);
+      max-width: none;
+      margin-left: var(--rp-excerpt-shift, 0px);
+      outline: none;
+      cursor: text;
+      box-sizing: border-box;
     }
     .report-poster-inner .rp-empty {
       margin: auto;
-      color: #bdb5ae;
+      color: var(--rp-muted, #bdb5ae);
       font-size: 22px;
       text-align: center;
     }
@@ -7356,16 +7580,76 @@
       bottom: 52px;
       z-index: 6;
       height: 88px;
-      padding: 8px 12px;
+      padding: 8px 50%;
+      padding-top: 8px;
+      padding-bottom: 8px;
       box-sizing: border-box;
-      background: rgba(245, 241, 235, 0.96);
-      border-top: 1px solid var(--line);
+      background: transparent;
       overflow-x: auto;
       overflow-y: hidden;
       gap: 8px;
       align-items: center;
+      justify-content: flex-start;
+      scroll-padding-inline: 50%;
     }
+    #reportThumbs > * { position: relative; z-index: 1; }
     body.mode-report.report-preview-on #reportThumbs { display: flex; }
+    #ticketThumbs {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 52px;
+      z-index: 6;
+      height: 88px;
+      padding: 8px 50%;
+      padding-top: 8px;
+      padding-bottom: 8px;
+      box-sizing: border-box;
+      background: color-mix(in srgb, var(--ticket-canvas, #f5f1eb) calc(var(--preview-matte-opacity, 1) * 100%), transparent);
+      overflow-x: auto;
+      overflow-y: hidden;
+      gap: 8px;
+      align-items: center;
+      justify-content: flex-start;
+      scroll-padding-inline: 50%;
+    }
+    #ticketThumbs > * { position: relative; z-index: 1; }
+    body.mode-tickets.tickets-preview-on #ticketThumbs { display: flex; }
+    .ticket-thumb {
+      flex: 0 0 auto;
+      width: 36px;
+      height: 72px;
+      padding: 0;
+      border: 2px solid transparent;
+      border-radius: 4px;
+      background: var(--ticket-bg, #fcfbf8);
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .ticket-thumb.on {
+      border-color: #fff;
+      box-shadow: 0 0 0 1px #fff;
+      margin-left: 24px;
+      margin-right: 24px;
+    }
+    .ticket-thumb .ticket-stub {
+      pointer-events: none;
+    }
+    .report-thumb-split,
+    .ticket-thumb-split {
+      flex: 0 0 auto;
+      width: 1px;
+      align-self: center;
+      background: var(--thumb-split, var(--rp-bg, #fcf9f5));
+      opacity: 0.5;
+    }
+    .report-thumb-split {
+      height: 43.2px;
+    }
+    .ticket-thumb-split {
+      align-self: stretch;
+    }
     .report-thumb {
       flex: 0 0 auto;
       width: 48px;
@@ -7373,32 +7657,292 @@
       padding: 0;
       border: 2px solid transparent;
       border-radius: 4px;
-      background: #f0eae5;
+      background: #fcf9f5;
       overflow: hidden;
       cursor: pointer;
     }
     .report-thumb.on {
-      border-color: var(--date);
-      box-shadow: 0 0 0 1px var(--date);
+      border-color: #fff;
+      box-shadow: 0 0 0 1px #fff;
+      margin-left: 24px;
+      margin-right: 24px;
     }
-    .report-thumb canvas,
-    .report-thumb .report-thumb-face {
+    .report-thumb .report-poster,
+    .report-thumb canvas {
+      pointer-events: none;
+      box-shadow: none;
+    }
+    .coverwall-poster {
+      background: var(--cw-bg, #fcf9f5);
+      color: var(--cw-ink, #3f3832);
+      font-family: var(--cw-font, "XiquejuzhentiJT", "Songti SC", serif);
+      overflow: hidden;
+      min-height: 0;
+    }
+    .coverwall-inner {
       width: 100%;
       height: 100%;
-      display: block;
-      pointer-events: none;
-    }
-    .report-thumb-face {
-      background: #f0eae5;
-      color: #898076;
-      font-size: 10px;
+      min-height: 100%;
+      box-sizing: border-box;
+      padding: var(--cw-pad-t, 48px) var(--cw-pad-r, 56px) var(--cw-pad-b, 40px) var(--cw-pad-l, 56px);
       display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 4px;
+      flex-direction: column;
+      gap: var(--cw-gap, 22px);
+    }
+    .cw-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--cw-head-gap, 48px);
+      padding: 0 10px;
       box-sizing: border-box;
     }
+    .cw-head-right {
+      text-align: right;
+      flex: 0 0 auto;
+    }
+    .cw-head > div:first-child { flex: 1 1 auto; min-width: 0; }
+    .cw-title {
+      font-size: 42px;
+      line-height: 1.2;
+      color: var(--cw-ink, #3f3832);
+      outline: none;
+      max-width: 100%;
+      overflow-wrap: break-word;
+      word-break: normal;
+      white-space: pre-wrap;
+    }
+    .cw-kicker {
+      margin-top: 8px;
+      color: var(--cw-small, #b3a89c);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+    }
+    .cw-dur-lab {
+      display: inline-block;
+      position: relative;
+      right: 5px;
+      color: var(--cw-small, #b3a89c);
+      font-size: 13px;
+      padding: 4px 0;
+    }
+    .cw-dur-lab::before,
+    .cw-dur-lab::after {
+      content: "";
+      position: absolute;
+      left: -5px;
+      right: -5px;
+      pointer-events: none;
+    }
+    .cw-dur-lab::before {
+      top: 0;
+      border-top: 1px solid var(--cw-line, #e4dcd3);
+    }
+    .cw-dur-lab::after {
+      bottom: 0;
+      border-bottom: 1px solid var(--cw-line, #e4dcd3);
+    }
+    .cw-dur {
+      color: var(--cw-accent, #bca471);
+      font-size: 48px;
+      line-height: 1.05;
+    }
+    .cw-dur small { font-size: 18px; margin-left: 4px; }
+    .cw-range, .cw-readwall {
+      color: var(--cw-small, #b3a89c);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    .cw-readwall { outline: none; }
+    .cw-stats {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 0;
+      text-align: center;
+      padding: 10px 0;
+      border-top: 1px solid var(--cw-line, #e4dcd3);
+      border-bottom: 1px solid var(--cw-line, #e4dcd3);
+    }
+    .cw-stats > div {
+      padding: 0 8px;
+      border-left: 1px solid var(--cw-line, #e4dcd3);
+    }
+    .cw-stats > div:first-child { border-left: 0; }
+    .cw-stat-n { color: var(--cw-accent, #bca471); font-size: 28px; line-height: 1.1; }
+    .cw-stat-n.is-hot { color: var(--cw-max, #c4785a); }
+    .cw-stat-l { color: var(--cw-small, #b3a89c); font-size: 12px; margin-top: 4px; }
+    .cw-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: var(--cw-bar-w, 28px);
+      height: 120px;
+      margin-top: calc(var(--cw-gap, 22px) * -0.3);
+      padding: 0 0 29px;
+      box-sizing: border-box;
+      border-bottom: 1px solid var(--cw-line, #e4dcd3);
+    }
+    .cw-chart-col {
+      flex: 0 0 var(--cw-bar-w, 28px);
+      width: var(--cw-bar-w, 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      position: relative;
+    }
+    .cw-chart-val { color: var(--cw-small, #8d8176); font-size: 11px; margin-bottom: 4px; }
+    .cw-chart-bar { width: var(--cw-bar-w, 28px); background: var(--cw-accent, #c4b49a); min-height: 2px; }
+    .cw-chart-bar.is-max { background: var(--cw-max, #c4785a); }
+    .cw-chart-lab {
+      position: absolute;
+      bottom: -20px;
+      color: var(--cw-small, #b3a89c);
+      font-size: 12px;
+    }
+    .cw-chart.is-day {
+      height: 96px;
+      gap: var(--cw-day-bar-w, 2px);
+      padding-bottom: 24.5px;
+    }
+    .cw-chart.is-day .cw-chart-col {
+      flex-basis: var(--cw-day-bar-w, 2px);
+      width: var(--cw-day-bar-w, 2px);
+    }
+    .cw-chart.is-day .cw-chart-bar { width: var(--cw-day-bar-w, 2px); }
+    .cw-chart.is-day .cw-chart-lab {
+      font-size: 10px;
+      white-space: nowrap;
+      bottom: -15.5px;
+    }
+    .cw-chart.is-day .cw-chart-col:first-child .cw-chart-lab {
+      left: 0;
+      transform: none;
+    }
+    .cw-chart.is-day .cw-chart-col:last-child .cw-chart-lab {
+      left: auto;
+      right: 0;
+      transform: none;
+    }
+    .cw-months {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin-top: calc(-1 * var(--cw-gap, 22px));
+    }
+    .coverwall-inner .cw-months { justify-content: flex-start; }
+    .coverwall-inner .cw-month { flex: 1 1 0; min-height: 0; }
+    .cw-month {
+      display: flex;
+      align-items: center;
+      padding: 14px 10px;
+      border-bottom: 1px solid var(--cw-line, #e4dcd3);
+      min-width: 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .cw-month-bar {
+      display: grid;
+      grid-template-columns: 113.4px minmax(0, 1fr);
+      gap: 14.4px;
+      align-items: center;
+      margin: 0;
+      min-width: 0;
+      transform-origin: left center;
+    }
+    .cw-month-meta {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-self: center;
+    }
+    .cw-month-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .cw-month-num { font-size: 28px; line-height: 1; color: var(--cw-ink, #3f3832); }
+    .cw-month-en { color: var(--cw-small, #b3a89c); font-size: 12px; letter-spacing: 0.08em; }
+    .cw-month-dur { color: var(--cw-accent, #bca471); font-size: 12px; margin-top: 4px; }
+    .cw-covers {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      min-height: 72px;
+      min-width: 0;
+      width: max-content;
+      max-width: none;
+      overflow: visible;
+    }
+    .cw-covers img {
+      height: var(--cw-cover-h, 88px);
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+      display: block;
+      box-shadow: 0 0 0 0.4px var(--cw-ink-50, rgba(63, 56, 50, 0.5));
+    }
+    .coverwall-tools .books-slot-pill {
+      display: inline-flex;
+      align-items: stretch;
+      box-sizing: border-box;
+      height: 30.24px;
+      padding: 1px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      flex: 0 0 auto;
+      gap: 0;
+    }
+    .coverwall-tools .books-slot-pill button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 1 1 0;
+      min-width: 3.6em;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--books-ink);
+      min-height: 0;
+      height: auto;
+      margin: 0;
+      padding: 0 13.23px;
+      font-size: 13.23px;
+      line-height: 1.2;
+      letter-spacing: 0.04em;
+      box-shadow: none;
+      white-space: nowrap;
+    }
+    .coverwall-tools .books-slot-pill button:hover { background: var(--btn); }
+    .coverwall-tools .books-slot-pill button.on {
+      background: var(--week);
+      color: var(--on-accent);
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .coverwall-tools .books-slot-pill button.on:hover { background: var(--primary-hover); }
+    .coverwall-tools [hidden] { display: none !important; }
+    .coverwall-tools .track-date-tool input[type="date"] {
+      width: calc(101px + 1ch);
+      min-width: 0;
+      height: 28.8px;
+      padding: 4.8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12.6px;
+      letter-spacing: 0.04em;
+      box-sizing: border-box;
+    }
+    .ticket-swatch-row.report-swatch-row { flex-wrap: wrap; }
 
   </style>
   <script>window.__PLANNER_PAD__=null;</script>
@@ -7869,8 +8413,9 @@
         </label>
       </div>
       <div class="books-seg" role="group" aria-label="配色与缩放">
-        <button type="button" id="ticketsPaletteBtn" title="票根配色（不受全局调色/色调影响）">配色</button>
+        <button type="button" class="ticket-color-btn" id="ticketsPaletteBtn" title="票根配色（不受全局调色/色调影响）" aria-label="票根配色"></button>
         <button type="button" class="cal-nav on" id="ticketsScrollBtn" title="连续滚动票根" aria-pressed="true">滚动</button>
+        <button type="button" id="ticketsPreviewBtn" title="预览票根缩略图" aria-pressed="false" hidden>预览</button>
         <label class="wall-size-tool books-zoom-tool" title="视图缩放：100% 为适应窗口宽度">
           <span class="wall-size-field">
             <input type="number" id="ticketsViewZoom" min="2" max="400" step="1" value="100" inputmode="numeric" aria-label="视图缩放百分比" />
@@ -7932,18 +8477,31 @@
       </article>
     </template>
     <div class="report-tools" id="reportTools" aria-label="报告工具">
+      <div class="cal-tools-row" id="reportToolsRow1">
       <div class="cal-tools-group">
         <button type="button" class="cal-nav" id="reportPrev" title="上个月">‹ 上月</button>
         <div class="month-label cal-nav" id="reportMonthLabel"></div>
         <button type="button" class="cal-nav" id="reportNext" title="下个月">下月 ›</button>
       </div>
       <div class="cal-tools-group">
-        <button type="button" class="cal-nav on" id="reportScrollBtn" title="连续滚动海报" aria-pressed="true">滚动</button>
-        <button type="button" class="cal-nav" id="reportCountBtn" title="按下后每个月一张海报，条数不可编辑" aria-pressed="false">条数</button>
-        <label class="wall-size-tool report-count-tool" title="每张海报显示的书数">
+        <button type="button" class="cal-nav on" id="reportScrollBtn" title="连续滚动报告页" aria-pressed="true">连续</button>
+        <label class="wall-size-tool bar-rows-tool report-count-tool" title="每张海报显示的书数">
           <span class="wall-size-field">
-            <input type="number" id="reportCount" min="1" max="12" step="1" value="4" inputmode="numeric" aria-label="每张海报书数" />
+            <input type="number" id="reportCount" min="1" max="24" step="1" value="4" inputmode="numeric" aria-label="每张海报书数" title="每张海报书数" />
             <span class="wall-size-x">本</span>
+          </span>
+        </label>
+        <label class="wall-size-tool report-title-scale-tool" title="标题">
+          <span>标题</span>
+          <span class="wall-size-field">
+            <input type="number" id="reportTitleScale" min="40" max="200" step="1" value="100" inputmode="numeric" aria-label="标题" />
+            <span class="wall-size-x">%</span>
+          </span>
+        </label>
+        <label class="wall-size-tool report-title-gap-tool" title="标题与上下分隔线的间距">
+          <span class="wall-size-field">
+            <input type="number" id="reportTitleGap" min="0" max="200" step="1" value="22" inputmode="numeric" aria-label="标题间距" />
+            <span class="wall-size-x">px</span>
           </span>
         </label>
         <div class="status-filter" id="reportStatusFilter" data-status-scope="report">
@@ -7966,7 +8524,7 @@
         </div>
       </div>
       <div class="cal-tools-group">
-        <label class="wall-size-tool view-zoom-tool" title="视图缩放：100% 为适应窗口">
+        <label class="wall-size-tool view-zoom-tool" title="视图缩放：100% 为适应窗口。滚轮平移，⌥+滚轮缩放">
           <span class="wall-size-field">
             <input type="number" id="reportViewZoom" min="2" max="400" step="1" value="100" inputmode="numeric" aria-label="视图缩放百分比" />
             <span class="wall-size-x">%</span>
@@ -7975,9 +8533,132 @@
         <button type="button" class="cal-nav on" id="reportPreviewBtn" title="显示底部缩略图" aria-pressed="true">预览</button>
         <button type="button" id="reportSaveBtn" title="保存当前海报">保存</button>
       </div>
+      </div>
+
+      <div class="cal-tools-row" id="reportToolsRow2">
+        <div class="cal-tools-group">
+          <div class="pad-tools">
+            <div class="pad-pair">
+              <label class="pad-tool">左
+                <input type="range" id="reportPadL" min="0" max="50" step="1" value="7" title="左边距（海报宽度%）" />
+                <span class="pad-pct" id="reportPadLPct" contenteditable="true" spellcheck="false" inputmode="numeric" title="单击编辑左边距" role="textbox" aria-label="左边距百分比">7%</span>
+              </label>
+              <button type="button" class="pad-link on" id="reportPadLinkLR" title="左右边距联动" aria-pressed="true" aria-label="左右边距联动"><img class="pad-link-icon" src="/chain-link.svg" alt="" width="16" height="8" draggable="false" /></button>
+              <label class="pad-tool">右
+                <input type="range" id="reportPadR" min="0" max="50" step="1" value="7" title="右边距（海报宽度%）" />
+                <span class="pad-pct" id="reportPadRPct" contenteditable="true" spellcheck="false" inputmode="numeric" title="单击编辑右边距" role="textbox" aria-label="右边距百分比">7%</span>
+              </label>
+            </div>
+            <div class="pad-pair">
+              <label class="pad-tool">上
+                <input type="range" id="reportPadT" min="0" max="50" step="1" value="4" title="上边距（海报高度%）" />
+                <span class="pad-pct" id="reportPadTPct" contenteditable="true" spellcheck="false" inputmode="numeric" title="单击编辑上边距" role="textbox" aria-label="上边距百分比">4%</span>
+              </label>
+              <button type="button" class="pad-link on" id="reportPadLinkTB" title="上下边距联动" aria-pressed="true" aria-label="上下边距联动"><img class="pad-link-icon" src="/chain-link.svg" alt="" width="16" height="8" draggable="false" /></button>
+              <label class="pad-tool">下
+                <input type="range" id="reportPadB" min="0" max="50" step="1" value="4" title="下边距（海报高度%）" />
+                <span class="pad-pct" id="reportPadBPct" contenteditable="true" spellcheck="false" inputmode="numeric" title="单击编辑下边距" role="textbox" aria-label="下边距百分比">4%</span>
+              </label>
+            </div>
+            <label class="preview-matte-tool" title="预览遮盖透明度" aria-label="预览遮盖透明度">遮盖
+              <input type="range" id="reportMatteOpacity" min="0" max="100" step="1" value="100" />
+            </label>
+            <input class="report-font-input" id="reportFont" list="uiFontList" type="text" spellcheck="false" autocomplete="off" placeholder="字体" aria-label="报告字体" title="报告字体" />
+            <button type="button" class="report-color-btn" id="reportPaletteBtn" title="报告配色" aria-label="报告配色"></button>
+          </div>
+        </div>
+      </div>
     </div>
     <div id="reportView">
       <div id="reportStage"></div>
+    </div>
+    <div class="coverwall-tools" id="coverwallTools" aria-label="书墙工具">
+      <div class="cal-tools-row" id="coverwallToolsRow1">
+        <div class="books-slot-pill" id="coverwallRangePick" role="group" aria-label="每年或自定">
+          <button type="button" class="on" data-cw-range="year" aria-pressed="true">每年</button>
+          <button type="button" data-cw-range="custom" aria-pressed="false">自定</button>
+        </div>
+        <div class="cal-tools-group" id="coverwallYearNav">
+          <button type="button" class="cal-nav" id="coverwallPrevYear" title="上一年">‹ 上年</button>
+          <div class="month-label cal-nav" id="coverwallYearLabel">2026年</div>
+          <button type="button" class="cal-nav" id="coverwallNextYear" title="下一年">下年 ›</button>
+        </div>
+        <div class="cal-tools-group track-date-tool" id="coverwallCustomDates" hidden>
+          <input id="coverwallFrom" type="date" title="开始日期" aria-label="开始日期" />
+          <span class="track-date-sep">~</span>
+          <input id="coverwallTo" type="date" title="结束日期" aria-label="结束日期" />
+        </div>
+        <div class="books-slot-pill" id="coverwallChartPick" role="group" aria-label="柱状图">
+          <button type="button" class="on" data-cw-chart="month" aria-pressed="true">月</button>
+          <button type="button" data-cw-chart="day" aria-pressed="false">日</button>
+          <button type="button" data-cw-chart="none" aria-pressed="false">无</button>
+        </div>
+        <div class="status-filter" id="coverwallStatusFilter" data-status-scope="coverwall">
+          <button type="button" class="status-filter-btn" aria-haspopup="true" aria-expanded="false" title="按阅读状态筛选">▼ 全部</button>
+          <div class="status-filter-menu" role="group" aria-label="阅读状态">
+            <label><input type="checkbox" data-status-key="all" checked><span class="status-filter-opt">全部</span></label>
+            <label><input type="checkbox" data-status-key="finished" checked><span class="status-filter-opt">读完</span></label>
+            <label><input type="checkbox" data-status-key="reading" checked><span class="status-filter-opt">在读</span></label>
+            <label><input type="checkbox" data-status-key="abandoned" checked><span class="status-filter-opt">弃读</span></label>
+          </div>
+        </div>
+        <label class="wall-size-tool" title="每月最多显示的书数，0 为不限制">
+          <span class="wall-size-field">
+            <input type="number" id="coverwallMaxBooks" min="0" max="99" step="1" value="0" inputmode="numeric" aria-label="每月最多书数" />
+            <span class="wall-size-x">本</span>
+          </span>
+        </label>
+        <div class="wall-size-tool" title="书墙输出分辨率（逻辑像素）与放大倍率">
+          <input type="number" id="coverwallMag" min="1" max="4" step="1" value="1" inputmode="numeric" aria-label="放大倍率" />
+          <span class="wall-size-x">×</span>
+          <input type="number" id="coverwallW" min="320" step="1" value="1020" inputmode="numeric" aria-label="书墙宽" />
+          <span class="wall-size-x">×</span>
+          <input type="number" id="coverwallH" min="200" step="1" value="1484" inputmode="numeric" aria-label="书墙高" />
+        </div>
+        <label class="wall-size-tool view-zoom-tool" title="视图缩放：100% 为适应窗口。滚轮平移，⌥+滚轮缩放">
+          <span class="wall-size-field">
+            <input type="number" id="coverwallViewZoom" min="2" max="400" step="1" value="100" inputmode="numeric" aria-label="视图缩放百分比" />
+            <span class="wall-size-x">%</span>
+          </span>
+        </label>
+        <button type="button" id="coverwallSaveBtn" title="保存书墙">保存</button>
+      </div>
+      <div class="cal-tools-row" id="coverwallToolsRow2">
+        <div class="cal-tools-group">
+          <div class="pad-tools">
+            <div class="pad-pair">
+              <label class="pad-tool">左
+                <input type="range" id="coverwallPadL" min="0" max="50" step="1" value="5" title="左边距（书墙宽度%）" />
+                <span class="pad-pct" id="coverwallPadLPct">5%</span>
+              </label>
+              <button type="button" class="pad-link on" id="coverwallPadLinkLR" title="左右边距联动" aria-pressed="true"><img class="pad-link-icon" src="/chain-link.svg" alt="" width="16" height="8" draggable="false" /></button>
+              <label class="pad-tool">右
+                <input type="range" id="coverwallPadR" min="0" max="50" step="1" value="5" title="右边距（书墙宽度%）" />
+                <span class="pad-pct" id="coverwallPadRPct">5%</span>
+              </label>
+            </div>
+            <div class="pad-pair">
+              <label class="pad-tool">上
+                <input type="range" id="coverwallPadT" min="0" max="50" step="1" value="4" title="上边距（书墙高度%）" />
+                <span class="pad-pct" id="coverwallPadTPct">4%</span>
+              </label>
+              <button type="button" class="pad-link on" id="coverwallPadLinkTB" title="上下边距联动" aria-pressed="true"><img class="pad-link-icon" src="/chain-link.svg" alt="" width="16" height="8" draggable="false" /></button>
+              <label class="pad-tool">下
+                <input type="range" id="coverwallPadB" min="0" max="50" step="1" value="3" title="下边距（书墙高度%）" />
+                <span class="pad-pct" id="coverwallPadBPct">3%</span>
+              </label>
+            </div>
+            <label class="preview-matte-tool" title="预览遮盖透明度" aria-label="预览遮盖透明度">遮盖
+              <input type="range" id="coverwallMatteOpacity" min="0" max="100" step="1" value="100" />
+            </label>
+            <input class="coverwall-font-input" id="coverwallFont" list="uiFontList" type="text" spellcheck="false" autocomplete="off" placeholder="字体" aria-label="书墙字体" title="书墙字体" />
+            <button type="button" class="coverwall-color-btn" id="coverwallPaletteBtn" title="书墙配色" aria-label="书墙配色"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="coverwallView">
+      <div id="coverwallStage"></div>
     </div>
     <div class="receipt-tools" id="receiptTools" aria-label="小票工具"></div>
     <div id="receiptStage">
@@ -7988,9 +8669,11 @@
     </div>
   </main>
   <div id="reportThumbs" aria-label="报告缩略图"></div>
+  <div id="ticketThumbs" aria-label="票根缩略图"></div>
   <div class="tabs">
-    <button class="tab active" id="tabMonth">月历</button>
+    <button class="tab" id="tabCoverwall">书墙</button>
     <button class="tab" id="tabReport">报告</button>
+    <button class="tab active" id="tabMonth">月历</button>
     <button class="tab" id="tabBooks">卡片</button>
     <button class="tab" id="tabTickets">票根</button>
     <button class="tab" id="tabReceipt">小票</button>
@@ -8172,6 +8855,106 @@
   </div>
 
 
+
+  <div class="menu tone-pop" id="reportPaletteMenu">
+    <div class="hsb-head"><div>报告配色</div></div>
+    <div class="ticket-swatch-row report-swatch-row" id="reportSwatchRow">
+      <button type="button" class="ticket-swatch-item on" data-report-color="bg">
+        <span class="ticket-swatch" id="reportSwatchBg"></span>
+        <span>背景色</span>
+      </button>
+      <button type="button" class="ticket-swatch-item" data-report-color="ink">
+        <span class="ticket-swatch" id="reportSwatchInk"></span>
+        <span>文字色</span>
+      </button>
+      <button type="button" class="ticket-swatch-item" data-report-color="small">
+        <span class="ticket-swatch" id="reportSwatchSmall"></span>
+        <span>小字色</span>
+      </button>
+      <button type="button" class="ticket-swatch-item" data-report-color="accent">
+        <span class="ticket-swatch" id="reportSwatchAccent"></span>
+        <span>重点色</span>
+      </button>
+      <button type="button" class="ticket-swatch-item" data-report-color="line">
+        <span class="ticket-swatch" id="reportSwatchLine"></span>
+        <span>分隔线</span>
+      </button>
+    </div>
+    <div class="hsb-sliders">
+      <div class="hsb-row">
+        <span class="hsb-key">H</span>
+        <div class="hsb-rail">
+          <div class="hsb-fill" id="rpHTrack"></div>
+          <i class="hsb-knob" id="rpHKnob"></i>
+          <input class="hsb-slide" type="range" id="rpHSlide" min="0" max="360" step="1" />
+        </div>
+        <input class="hsb-num" type="number" id="rpHVal" min="0" max="360" step="1" />
+        <span class="hsb-unit">°</span>
+      </div>
+      <div class="hsb-row">
+        <span class="hsb-key">S</span>
+        <div class="hsb-rail">
+          <div class="hsb-fill" id="rpSTrack"></div>
+          <i class="hsb-knob" id="rpSKnob"></i>
+          <input class="hsb-slide" type="range" id="rpSSlide" min="0" max="100" step="1" />
+        </div>
+        <input class="hsb-num" type="number" id="rpSVal" min="0" max="100" step="1" />
+        <span class="hsb-unit">%</span>
+      </div>
+      <div class="hsb-row">
+        <span class="hsb-key">B</span>
+        <div class="hsb-rail">
+          <div class="hsb-fill" id="rpBTrack"></div>
+          <i class="hsb-knob" id="rpBKnob"></i>
+          <input class="hsb-slide" type="range" id="rpVSlide" min="0" max="100" step="1" />
+        </div>
+        <input class="hsb-num" type="number" id="rpVVal" min="0" max="100" step="1" />
+        <span class="hsb-unit">%</span>
+      </div>
+    </div>
+    <div class="palette-saved-row" id="reportPaletteSaved" aria-label="已存报告配色"></div>
+    <div class="hsb-foot">
+      <button type="button" id="reportPaletteReset">复位</button>
+      <input class="hsb-hex" id="rpHexVal" type="text" spellcheck="false" maxlength="7" autocomplete="off" aria-label="色号" />
+      <button type="button" class="palette-save-btn" id="reportPaletteSave" title="保存当前配色" aria-label="保存当前配色">+</button>
+    </div>
+  </div>
+
+  <div class="menu tone-pop" id="coverwallPaletteMenu">
+    <div class="hsb-head"><div>书墙配色</div></div>
+    <div class="ticket-swatch-row report-swatch-row" id="coverwallSwatchRow">
+      <button type="button" class="ticket-swatch-item on" data-cw-color="bg"><span class="ticket-swatch" id="cwSwatchBg"></span><span>背景色</span></button>
+      <button type="button" class="ticket-swatch-item" data-cw-color="ink"><span class="ticket-swatch" id="cwSwatchInk"></span><span>文字色</span></button>
+      <button type="button" class="ticket-swatch-item" data-cw-color="small"><span class="ticket-swatch" id="cwSwatchSmall"></span><span>小字色</span></button>
+      <button type="button" class="ticket-swatch-item" data-cw-color="accent"><span class="ticket-swatch" id="cwSwatchAccent"></span><span>重点色</span></button>
+      <button type="button" class="ticket-swatch-item" data-cw-color="line"><span class="ticket-swatch" id="cwSwatchLine"></span><span>分隔线</span></button>
+      <button type="button" class="ticket-swatch-item" data-cw-color="max"><span class="ticket-swatch" id="cwSwatchMax"></span><span>高亮色</span></button>
+    </div>
+    <div class="hsb-sliders">
+      <div class="hsb-row">
+        <span class="hsb-key">H</span>
+        <div class="hsb-rail"><div class="hsb-fill" id="cwHTrack"></div><i class="hsb-knob" id="cwHKnob"></i><input class="hsb-slide" type="range" id="cwHSlide" min="0" max="360" step="1" /></div>
+        <input class="hsb-num" type="number" id="cwHVal" min="0" max="360" step="1" /><span class="hsb-unit">°</span>
+      </div>
+      <div class="hsb-row">
+        <span class="hsb-key">S</span>
+        <div class="hsb-rail"><div class="hsb-fill" id="cwSTrack"></div><i class="hsb-knob" id="cwSKnob"></i><input class="hsb-slide" type="range" id="cwSSlide" min="0" max="100" step="1" /></div>
+        <input class="hsb-num" type="number" id="cwSVal" min="0" max="100" step="1" /><span class="hsb-unit">%</span>
+      </div>
+      <div class="hsb-row">
+        <span class="hsb-key">B</span>
+        <div class="hsb-rail"><div class="hsb-fill" id="cwBTrack"></div><i class="hsb-knob" id="cwBKnob"></i><input class="hsb-slide" type="range" id="cwVSlide" min="0" max="100" step="1" /></div>
+        <input class="hsb-num" type="number" id="cwVVal" min="0" max="100" step="1" /><span class="hsb-unit">%</span>
+      </div>
+    </div>
+    <div class="palette-saved-row" id="coverwallPaletteSaved" aria-label="已存书墙配色"></div>
+    <div class="hsb-foot">
+      <button type="button" id="coverwallPaletteReset">复位</button>
+      <input class="hsb-hex" id="cwHexVal" type="text" spellcheck="false" maxlength="7" autocomplete="off" aria-label="色号" />
+      <button type="button" class="palette-save-btn" id="coverwallPaletteSave" title="保存当前配色" aria-label="保存当前配色">+</button>
+    </div>
+  </div>
+
   <div class="menu tone-pop" id="ticketPaletteMenu">
     <div class="hsb-head"><div>票根配色</div></div>
     <div class="ticket-swatch-row" id="ticketSwatchRow">
@@ -8220,9 +9003,11 @@
         <span class="hsb-unit">%</span>
       </div>
     </div>
+    <div class="palette-saved-row" id="ticketPaletteSaved" aria-label="已存票根配色"></div>
     <div class="hsb-foot">
-      <input class="hsb-hex" id="tkHexVal" type="text" spellcheck="false" maxlength="7" autocomplete="off" aria-label="色号" />
       <button type="button" id="ticketPaletteReset">复位</button>
+      <input class="hsb-hex" id="tkHexVal" type="text" spellcheck="false" maxlength="7" autocomplete="off" aria-label="色号" />
+      <button type="button" class="palette-save-btn" id="ticketPaletteSave" title="保存当前配色" aria-label="保存当前配色">+</button>
     </div>
   </div>
 
@@ -8340,7 +9125,7 @@
         <button type="button" class="primary" id="saveSettings">保存</button>
       </div>
       <div class="settings-meta">
-        <p>当前版本 0.4.0</p>
+        <p>当前版本 v0.5.0 <button type="button" class="settings-meta-link" id="checkUpdateBtn">检查更新</button><span class="settings-update-result" id="checkUpdateResult"></span></p>
         <p>问题反馈 <a href="mailto:896968759@qq.com">896968759@qq.com</a></p>
       </div>
       </div>
@@ -8650,6 +9435,8 @@
         list = books.filter((book) => bookFlags(book).receipt);
       } else if (scopeOrTickets === "report") {
         list = typeof reportMonthBooks === "function" ? reportMonthBooks({ ignoreStatus: true }) : [];
+      } else if (scopeOrTickets === "coverwall") {
+        list = typeof coverwallFilterBooks === "function" ? coverwallFilterBooks({ ignoreStatus: true }) : [];
       } else {
         const forTickets = scopeOrTickets === true || scopeOrTickets === "tickets" || scopeOrTickets === "receipt";
         list = visibleBooks(books, { forTickets: !!forTickets, ignoreStatus: true });
@@ -9270,7 +10057,7 @@
     }
     function statusFilterScopeOf(root) {
       const raw = root && root.getAttribute("data-status-scope");
-      if (raw === "tickets" || raw === "receipt" || raw === "calendar" || raw === "report") return raw;
+      if (raw === "tickets" || raw === "receipt" || raw === "calendar" || raw === "report" || raw === "coverwall") return raw;
       return "cards";
     }
     function statusFilterState(scope) {
@@ -9285,6 +10072,9 @@
       }
       if (scope === "report") {
         return reportStatusFilter || normalizeStatusFilter(null, "all");
+      }
+      if (scope === "coverwall") {
+        return (typeof coverwallStatusFilter !== "undefined" && coverwallStatusFilter) || normalizeStatusFilter(null, "all");
       }
       return booksChrome.statusFilter || normalizeStatusFilter(null, "all");
     }
@@ -9340,11 +10130,13 @@
       const receipt = scope === "receipt";
       const calendar = scope === "calendar";
       const report = scope === "report";
+      const coverwall = scope === "coverwall";
       const f = receipt
         ? ((rxSettings && rxSettings.status) || null)
         : (report ? reportStatusFilter
+          : (coverwall ? coverwallStatusFilter
           : (tickets ? booksChrome.ticketStatusFilter
-          : (calendar ? booksChrome.calStatusFilter : booksChrome.statusFilter)));
+          : (calendar ? booksChrome.calStatusFilter : booksChrome.statusFilter))));
       if (!f) return;
       if (key === "all") {
         f.all = !!checked;
@@ -9364,6 +10156,13 @@
         persistReportStatusFilter();
         paintStatusFilter();
         if (viewMode === "report" && typeof renderReport === "function") renderReport();
+        if (viewMode === "coverwall" && typeof renderCoverwall === "function") renderCoverwall();
+        return;
+      }
+      if (coverwall) {
+        persistCoverwallStatusFilter();
+        paintStatusFilter();
+        if (viewMode === "coverwall" && typeof renderCoverwall === "function") renderCoverwall();
         return;
       }
       persistBooksChrome();
@@ -9385,7 +10184,7 @@
     }
     let viewMode = params.get("mode") || storedView.mode || "month";
     if (viewMode === "prev-recent") viewMode = "recent";
-    if (viewMode !== "books" && viewMode !== "tickets" && viewMode !== "receipt" && viewMode !== "recent" && viewMode !== "track" && viewMode !== "report") viewMode = "month";
+    if (viewMode !== "books" && viewMode !== "tickets" && viewMode !== "receipt" && viewMode !== "recent" && viewMode !== "track" && viewMode !== "report" && viewMode !== "coverwall") viewMode = "month";
     let recentOffset = 0;
     let recentMaxOffset = 0;
     let recentMinOffset = -2; // future placeholders: -1, -2
@@ -13042,8 +13841,10 @@
     function applyPreviewMatteOpacity(pct) {
       const p = clampPreviewMatteOpacity(pct);
       document.documentElement.style.setProperty("--preview-matte-opacity", String(p / 100));
-      const el = document.getElementById("previewMatteOpacity");
-      if (el && Number(el.value) !== p) el.value = String(p);
+      ["previewMatteOpacity", "reportMatteOpacity", "coverwallMatteOpacity"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el && Number(el.value) !== p) el.value = String(p);
+      });
       return p;
     }
     function loadPreviewMatteOpacity() {
@@ -14217,7 +15018,14 @@
       const box = document.getElementById("bookView");
       if (!port || !box || !pan) return;
       const viewW = port.clientWidth;
-      const viewH = port.clientHeight;
+      let viewH = port.clientHeight;
+      if (viewMode === "tickets" && !ticketsScrollOn && ticketsPreviewOn) {
+        const thumbs = document.getElementById("ticketThumbs");
+        if (thumbs && getComputedStyle(thumbs).display !== "none") {
+          const overlap = port.getBoundingClientRect().bottom - thumbs.getBoundingClientRect().top;
+          if (overlap > 0) viewH = Math.max(120, viewH - overlap);
+        }
+      }
       if (viewW < 2 || viewH < 2) {
         hideBooksScrollbar();
         scheduleBooksViewScale();
@@ -14306,7 +15114,9 @@
           if (ticketBlockFits) {
             // Center, then nudge up. Non-scroll single ticket is 8px above center
             // (was 6). Scrolling lists that still fit keep 6px; taller lists stay pinned.
-            booksPanY = viewH / 2 - block.cy * s - (ticketsScrollOn ? 6 : 8);
+            // Preview uses the remaining area above the thumbnail strip, so keep true center.
+            const previewCenter = !ticketsScrollOn && ticketsPreviewOn;
+            booksPanY = viewH / 2 - block.cy * s - (previewCenter ? 0 : (ticketsScrollOn ? 6 : 8));
           } else if (centerPan) {
             booksPanY = 0;
           }
@@ -14385,6 +15195,7 @@
         : mode === "tickets" ? "tickets"
         : mode === "receipt" ? "receipt"
         : mode === "report" ? "report"
+        : mode === "coverwall" ? "coverwall"
         : mode === "track" ? "track"
         : mode === "recent" ? "recent"
         : "month";
@@ -14426,6 +15237,8 @@
       // Bottom「月历」covers month / recent / track (日志|周期|月历 segment).
       const calTab = viewMode === "month" || viewMode === "recent" || viewMode === "track";
       document.getElementById("tabMonth").classList.toggle("active", calTab);
+      const tabCoverwall = document.getElementById("tabCoverwall");
+      if (tabCoverwall) tabCoverwall.classList.toggle("active", viewMode === "coverwall");
       const tabReport = document.getElementById("tabReport");
       if (tabReport) tabReport.classList.toggle("active", viewMode === "report");
       document.getElementById("tabBooks").classList.toggle("active", viewMode === "books");
@@ -14441,6 +15254,7 @@
       document.body.classList.toggle("mode-tickets", viewMode === "tickets");
       document.body.classList.toggle("mode-receipt", viewMode === "receipt");
       document.body.classList.toggle("mode-report", viewMode === "report");
+      document.body.classList.toggle("mode-coverwall", viewMode === "coverwall");
       if (viewMode !== "receipt") {
         document.body.classList.remove("receipt-side-off");
         const hsb = document.getElementById("menu");
@@ -14536,6 +15350,7 @@
       }
       if (viewMode === "receipt" && typeof paintReceiptMode === "function") paintReceiptMode();
       if (typeof paintReportMode === "function") paintReportMode();
+      if (typeof paintCoverwallMode === "function") paintCoverwallMode();
     }
     let viewTimer = null;
     function lastViewPayload() {
@@ -14621,9 +15436,9 @@
       // POST on refresh). Never clobber a local mode/calKind with a stale server value.
       const localMode = String((storedView && storedView.mode) || "").trim();
       const hasLocalMode = localMode === "books" || localMode === "tickets" || localMode === "receipt" || localMode === "recent"
-        || localMode === "month" || localMode === "track" || localMode === "report";
+        || localMode === "month" || localMode === "track" || localMode === "report" || localMode === "coverwall";
       if (!urlHasMode && !hasLocalMode
-          && (src.mode === "books" || src.mode === "tickets" || src.mode === "receipt" || src.mode === "recent" || src.mode === "month" || src.mode === "track" || src.mode === "report")) {
+          && (src.mode === "books" || src.mode === "tickets" || src.mode === "receipt" || src.mode === "recent" || src.mode === "month" || src.mode === "track" || src.mode === "report" || src.mode === "coverwall")) {
         viewMode = src.mode;
       }
       let hasLocalCalKind = false;
@@ -19382,19 +20197,47 @@
 
     const REPORT_MONTHS = ["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
     const REPORT_MONTHS_EN = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+    const COVERWALL_MONTHS_EN = ["JAN.","FEB.","MAR.","APR.","MAY.","JUN.","JUL.","AUG.","SEP.","OCT.","NOV.","DEC."];
     const REPORT_OPEN_PUNCT = "（「『《〈【〔〖“‘\"'([{";
     const REPORT_CLOSE_PUNCT = "）)」』》〉】〕〗”’\"')]}" + "，。、；：！？,.!?;:…—";
+    const REPORT_PALETTE_DEFAULT = { bg: "#fcf9f5", ink: "#47423f", small: "#b7aa9a", accent: "#cfb893", line: "#d4bfa7" };
     let reportStatusFilter = loadReportStatusFilter();
-    let reportScrollOn = loadReportFlag("readingLogReportScroll", true);
-    let reportCountOn = loadReportFlag("readingLogReportCountOn", false);
     let reportPreviewOn = loadReportFlag("readingLogReportPreview", true);
+    let reportScrollOn = loadReportFlag("readingLogReportScroll", true);
     let reportBooksPer = loadReportBooksPer();
     let reportZoomPct = loadReportZoom();
+    let reportTitleScale = loadReportTitleScale();
+    let reportTitleGap = loadReportTitleGap();
     let reportPages = [];
     let reportPageIndex = 0;
     let reportExcerptMap = {};
+    let reportExcerptEdits = loadReportExcerptEdits();
     let reportRangeStats = { totalMinutes: 0, avgMinutes: 0, totalWords: 0 };
     let reportLoadGen = 0;
+    let reportMonthCache = {};
+    let reportPalette = loadReportPalette();
+    let reportPaletteTarget = "bg";
+    let reportPad = loadReportPad();
+    let reportFont = loadReportFont();
+    let coverwallStatusFilter = loadCoverwallStatusFilter();
+    let coverwallRangeKind = loadCoverwallFlag("readingLogCoverwallCustom", false) ? "custom" : "year";
+    let coverwallChart = loadCoverwallChart();
+    let coverwallYear = loadCoverwallYear();
+    let coverwallMaxBooks = loadCoverwallMaxBooks();
+    let coverwallZoomPct = loadCoverwallZoom();
+    let coverwallFocusMonth = month;
+    let coverwallFrom = loadCoverwallText("readingLogCoverwallFrom", "");
+    let coverwallTo = loadCoverwallText("readingLogCoverwallTo", "");
+    const COVERWALL_PALETTE_DEFAULT = { bg: "#fcf9f5", ink: "#3f3832", small: "#b3a89c", accent: "#cfb893", line: "#e3cdb8", max: "#c4785a" };
+    let coverwallPalette = loadCoverwallPalette();
+    let coverwallPaletteTarget = "bg";
+    let coverwallPad = loadCoverwallPad();
+    let coverwallFont = loadCoverwallFont();
+    let coverwallTitle = loadCoverwallText("readingLogCoverwallTitle", "虎虎妈妈的<*年>阅读记录墙");
+    let coverwallReadWall = loadCoverwallText("readingLogCoverwallReadWall", "Read the Cover Wall");
+    let coverwallPayload = null;
+    let coverwallNotes = 0;
+    let coverwallLoadGen = 0;
     function loadReportFlag(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -19421,7 +20264,7 @@
         const raw = localStorage.getItem("readingLogReportBooksPer");
         if (raw == null || raw === "") return 4;
         const n = Number(raw);
-        if (Number.isFinite(n)) return Math.max(1, Math.min(12, Math.round(n)));
+        if (Number.isFinite(n)) return Math.max(1, Math.min(24, Math.round(n)));
       } catch (e) {}
       return 4;
     }
@@ -19440,6 +20283,241 @@
     function persistReportZoom() {
       try { localStorage.setItem("readingLogReportZoom", String(reportZoomPct)); } catch (e) {}
     }
+    function reportModeStoreKey(base) {
+      return reportScrollOn ? (base + "Lianxu") : base;
+    }
+    function readReportModeStore(base) {
+      try {
+        const raw = localStorage.getItem(reportModeStoreKey(base));
+        if (raw != null && raw !== "") return raw;
+        if (reportScrollOn) {
+          const fallback = localStorage.getItem(base);
+          if (fallback != null && fallback !== "") return fallback;
+        }
+      } catch (e) {}
+      return null;
+    }
+    function loadReportTitleScale() {
+      try {
+        const raw = readReportModeStore("readingLogReportTitleScale");
+        if (raw == null || raw === "") return 100;
+        const n = Number(raw);
+        if (Number.isFinite(n)) return Math.max(40, Math.min(200, Math.round(n)));
+      } catch (e) {}
+      return 100;
+    }
+    function persistReportTitleScale() {
+      try { localStorage.setItem(reportModeStoreKey("readingLogReportTitleScale"), String(reportTitleScale)); } catch (e) {}
+    }
+    function loadReportTitleGap() {
+      try {
+        const raw = readReportModeStore("readingLogReportTitleGap");
+        if (raw == null || raw === "") return 22;
+        const n = Number(raw);
+        if (Number.isFinite(n)) return Math.max(0, Math.min(200, Math.round(n)));
+      } catch (e) {}
+      return 22;
+    }
+    function persistReportTitleGap() {
+      try { localStorage.setItem(reportModeStoreKey("readingLogReportTitleGap"), String(reportTitleGap)); } catch (e) {}
+    }
+    function loadReportPalette() {
+      try {
+        const raw = localStorage.getItem("readingLogReportPalette");
+        if (raw) return Object.assign({}, REPORT_PALETTE_DEFAULT, JSON.parse(raw));
+      } catch (e) {}
+      return Object.assign({}, REPORT_PALETTE_DEFAULT);
+    }
+    function persistReportPalette() {
+      try { localStorage.setItem("readingLogReportPalette", JSON.stringify(reportPalette)); } catch (e) {}
+    }
+    function loadCoverwallPalette() {
+      try {
+        const raw = localStorage.getItem("readingLogCoverwallPalette");
+        if (raw) return Object.assign({}, COVERWALL_PALETTE_DEFAULT, JSON.parse(raw));
+      } catch (e) {}
+      return Object.assign({}, COVERWALL_PALETTE_DEFAULT);
+    }
+    function persistCoverwallPalette() {
+      try { localStorage.setItem("readingLogCoverwallPalette", JSON.stringify(coverwallPalette)); } catch (e) {}
+    }
+    function loadSavedPalettes(key) {
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) { return []; }
+    }
+    function persistSavedPalettes(key, list) {
+      try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+    }
+    function paintSavedPaletteRow(rowId, storeKey, palette, bgKey, inkKey, onApply) {
+      const row = document.getElementById(rowId);
+      if (!row) return;
+      row.innerHTML = "";
+      loadSavedPalettes(storeKey).forEach((saved, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "palette-saved-dot";
+        const bg = (saved && saved[bgKey]) || "#fcf9f5";
+        const ink = (saved && saved[inkKey]) || "#47423f";
+        btn.style.background = "linear-gradient(135deg, " + bg + " 50%, " + ink + " 50%)";
+        btn.title = "应用已存配色（右键删除）";
+        btn.onclick = () => onApply(saved);
+        btn.oncontextmenu = (ev) => {
+          ev.preventDefault();
+          const list = loadSavedPalettes(storeKey);
+          list.splice(idx, 1);
+          persistSavedPalettes(storeKey, list);
+          paintSavedPaletteRow(rowId, storeKey, palette, bgKey, inkKey, onApply);
+        };
+        row.appendChild(btn);
+      });
+    }
+    function saveCurrentPalette(storeKey, palette) {
+      const list = loadSavedPalettes(storeKey);
+      list.push(Object.assign({}, palette));
+      persistSavedPalettes(storeKey, list);
+    }
+    function loadReportPad() {
+      const fb = { l: 7, r: 7, t: 4, b: 4, linkLR: true, linkTB: true };
+      try {
+        const raw = readReportModeStore("readingLogReportPad");
+        if (raw) {
+          const parsed = Object.assign({}, fb, JSON.parse(raw));
+          parsed.linkLR = parsed.linkLR !== false && parsed.linkLR !== "false" && parsed.linkLR !== 0 && parsed.linkLR !== "0";
+          parsed.linkTB = parsed.linkTB !== false && parsed.linkTB !== "false" && parsed.linkTB !== 0 && parsed.linkTB !== "0";
+          return parsed;
+        }
+      } catch (e) {}
+      return fb;
+    }
+    function persistReportPad() {
+      try { localStorage.setItem(reportModeStoreKey("readingLogReportPad"), JSON.stringify(reportPad)); } catch (e) {}
+    }
+    function applyLoadedReportPad(next) {
+      const src = next || loadReportPad();
+      reportPad.l = src.l;
+      reportPad.r = src.r;
+      reportPad.t = src.t;
+      reportPad.b = src.b;
+      reportPad.linkLR = src.linkLR;
+      reportPad.linkTB = src.linkTB;
+    }
+    function loadReportFont() {
+      try { return String(localStorage.getItem("readingLogReportFont") || "喜鹊聚珍体简体版"); } catch (e) { return "喜鹊聚珍体简体版"; }
+    }
+    function persistReportFont() {
+      try { localStorage.setItem("readingLogReportFont", reportFont); } catch (e) {}
+    }
+    function loadCoverwallStatusFilter() {
+      try {
+        const raw = localStorage.getItem("readingLogCoverwallStatus");
+        if (raw) return normalizeStatusFilter(JSON.parse(raw), "all");
+      } catch (e) {}
+      return normalizeStatusFilter(null, "all");
+    }
+    function persistCoverwallStatusFilter() {
+      try { localStorage.setItem("readingLogCoverwallStatus", JSON.stringify(coverwallStatusFilter)); } catch (e) {}
+    }
+    function loadCoverwallFlag(key, fallback) { return loadReportFlag(key, fallback); }
+    function loadCoverwallYear() {
+      try {
+        const raw = localStorage.getItem("readingLogCoverwallYear");
+        const n = Math.round(Number(raw));
+        if (Number.isFinite(n) && n >= 1970 && n <= 2100) return n;
+      } catch (e) {}
+      return year;
+    }
+    function persistCoverwallYear() {
+      try { localStorage.setItem("readingLogCoverwallYear", String(coverwallYear)); } catch (e) {}
+    }
+    function loadCoverwallChart() {
+      try {
+        const raw = String(localStorage.getItem("readingLogCoverwallChart") || "month");
+        if (raw === "day" || raw === "none" || raw === "month") return raw;
+      } catch (e) {}
+      return "month";
+    }
+    function coverwallModeStoreKey(base) {
+      if (coverwallRangeKind === "custom") return base + "Custom";
+      return base + "Year" + String(coverwallYear);
+    }
+    function migrateCoverwallYearSettings() {
+      try {
+        const marker = "readingLogCoverwallYearSettingsMigrated";
+        if (localStorage.getItem(marker)) return;
+        const y = String(coverwallYear);
+        const pairs = [
+          ["readingLogCoverwallWYear", "readingLogCoverwallWYear" + y],
+          ["readingLogCoverwallHYear", "readingLogCoverwallHYear" + y],
+          ["readingLogCoverwallMaxBooksYear", "readingLogCoverwallMaxBooksYear" + y],
+          ["readingLogCoverwallMag", "readingLogCoverwallMagYear" + y]
+        ];
+        pairs.forEach((pair) => {
+          if (localStorage.getItem(pair[1]) != null) return;
+          const raw = localStorage.getItem(pair[0]);
+          if (raw != null && raw !== "") localStorage.setItem(pair[1], raw);
+        });
+        localStorage.setItem(marker, "1");
+      } catch (e) {}
+    }
+    function readCoverwallModeStore(base) {
+      try {
+        migrateCoverwallYearSettings();
+        const modeRaw = localStorage.getItem(coverwallModeStoreKey(base));
+        if (modeRaw != null && modeRaw !== "") return modeRaw;
+        if (coverwallRangeKind === "custom") return localStorage.getItem(base);
+      } catch (e) {}
+      return null;
+    }
+    function readCoverwallMagStore() {
+      try {
+        migrateCoverwallYearSettings();
+        if (coverwallRangeKind === "custom") return localStorage.getItem("readingLogCoverwallMag");
+        return localStorage.getItem("readingLogCoverwallMagYear" + String(coverwallYear));
+      } catch (e) {}
+      return null;
+    }
+    function loadCoverwallMaxBooks() {
+      try {
+        const n = Number(readCoverwallModeStore("readingLogCoverwallMaxBooks"));
+        if (Number.isFinite(n)) return Math.max(0, Math.min(99, Math.round(n)));
+      } catch (e) {}
+      return 0;
+    }
+    function loadCoverwallZoom() {
+      try {
+        const raw = localStorage.getItem("readingLogCoverwallZoom");
+        if (raw == null || raw === "") return 100;
+        const n = Number(raw);
+        if (Number.isFinite(n)) return Math.max(2, Math.min(400, Math.round(n)));
+      } catch (e) {}
+      return 100;
+    }
+    function loadCoverwallPad() {
+      const fb = { l: 5, r: 5, t: 4, b: 3, linkLR: true, linkTB: true };
+      try {
+        const raw = localStorage.getItem("readingLogCoverwallPad");
+        if (raw) return Object.assign({}, fb, JSON.parse(raw));
+      } catch (e) {}
+      return fb;
+    }
+    function persistCoverwallPad() {
+      try { localStorage.setItem("readingLogCoverwallPad", JSON.stringify(coverwallPad)); } catch (e) {}
+    }
+    function loadCoverwallFont() {
+      try { return String(localStorage.getItem("readingLogCoverwallFont") || "喜鹊聚珍体简体版"); } catch (e) { return "喜鹊聚珍体简体版"; }
+    }
+    function loadCoverwallText(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw != null && raw !== "") return raw;
+      } catch (e) {}
+      return fallback;
+    }
+    function persistCoverwallText(key, value) {
+      try { localStorage.setItem(key, value); } catch (e) {}
+    }
     function reportSize() {
       const magEl = document.getElementById("reportMag");
       const wEl = document.getElementById("reportW");
@@ -19449,37 +20527,132 @@
       let h = Math.round(Number(hEl && hEl.value) || 1361);
       mag = Math.max(1, Math.min(4, mag));
       w = Math.max(320, w);
-      h = Math.max(200, h);
+      h = Math.max(reportScrollOn ? 48 : 200, h);
       return { mag: mag, w: w, h: h };
     }
     function persistReportSize() {
       const size = reportSize();
       try {
-        localStorage.setItem("readingLogReportMag", String(size.mag));
-        localStorage.setItem("readingLogReportW", String(size.w));
-        localStorage.setItem("readingLogReportH", String(size.h));
+        localStorage.setItem(reportModeStoreKey("readingLogReportMag"), String(size.mag));
+        localStorage.setItem(reportModeStoreKey("readingLogReportW"), String(size.w));
+        localStorage.setItem(reportModeStoreKey("readingLogReportH"), String(size.h));
       } catch (e) {}
+    }
+    function persistReportModeSettings() {
+      persistReportTitleScale();
+      persistReportTitleGap();
+      persistReportSize();
+      persistReportPad();
+    }
+    function loadReportModeSettings() {
+      reportTitleScale = loadReportTitleScale();
+      reportTitleGap = loadReportTitleGap();
+      applyLoadedReportPad(loadReportPad());
+      restoreReportSizeInputs();
+      paintReportPadChrome();
     }
     function restoreReportSizeInputs() {
       const magEl = document.getElementById("reportMag");
       const wEl = document.getElementById("reportW");
       const hEl = document.getElementById("reportH");
+      const minH = reportScrollOn ? 48 : 200;
       try {
-        const magRaw = localStorage.getItem("readingLogReportMag");
-        const wRaw = localStorage.getItem("readingLogReportW");
-        const hRaw = localStorage.getItem("readingLogReportH");
+        const magRaw = readReportModeStore("readingLogReportMag");
+        const wRaw = readReportModeStore("readingLogReportW");
+        const hRaw = readReportModeStore("readingLogReportH");
         const mag = Number(magRaw);
         const w = Number(wRaw);
         const h = Number(hRaw);
         if (magEl && magRaw && Number.isFinite(mag) && mag >= 1) magEl.value = String(Math.max(1, Math.min(4, Math.round(mag))));
         if (wEl && wRaw && Number.isFinite(w) && w >= 320) wEl.value = String(Math.round(w));
-        if (hEl && hRaw && Number.isFinite(h) && h >= 200) hEl.value = String(Math.round(h));
+        if (hEl && hRaw && Number.isFinite(h) && h >= minH) hEl.value = String(Math.round(h));
       } catch (e) {}
+      const countInp = document.getElementById("reportCount");
+      if (countInp) countInp.value = String(reportBooksPer);
+      const scaleInp = document.getElementById("reportTitleScale");
+      if (scaleInp) scaleInp.value = String(reportTitleScale);
+      const gapInp = document.getElementById("reportTitleGap");
+      if (gapInp) gapInp.value = String(reportTitleGap);
+      const fontEl = document.getElementById("reportFont");
+      if (fontEl) fontEl.value = reportFont;
+    }
+    function coverwallSize() {
+      const magEl = document.getElementById("coverwallMag");
+      const wEl = document.getElementById("coverwallW");
+      const hEl = document.getElementById("coverwallH");
+      let mag = Math.round(Number(magEl && magEl.value) || 1);
+      let w = Math.round(Number(wEl && wEl.value) || 1020);
+      let h = Math.round(Number(hEl && hEl.value) || 1484);
+      mag = Math.max(1, Math.min(4, mag));
+      w = Math.max(320, w);
+      h = Math.max(200, h);
+      return { mag: mag, w: w, h: h };
+    }
+    function persistCoverwallSize() {
+      const size = coverwallSize();
+      try {
+        if (coverwallRangeKind === "custom") localStorage.setItem("readingLogCoverwallMag", String(size.mag));
+        else localStorage.setItem("readingLogCoverwallMagYear" + String(coverwallYear), String(size.mag));
+        localStorage.setItem(coverwallModeStoreKey("readingLogCoverwallW"), String(size.w));
+        localStorage.setItem(coverwallModeStoreKey("readingLogCoverwallH"), String(size.h));
+      } catch (e) {}
+    }
+    function persistCoverwallMaxBooks() {
+      try { localStorage.setItem(coverwallModeStoreKey("readingLogCoverwallMaxBooks"), String(coverwallMaxBooks)); } catch (e) {}
+    }
+    function persistCoverwallModeSettings() {
+      persistCoverwallSize();
+      persistCoverwallMaxBooks();
+    }
+    function restoreCoverwallSizeInputs() {
+      try {
+        const magRaw = readCoverwallMagStore();
+        const wRaw = readCoverwallModeStore("readingLogCoverwallW");
+        const hRaw = readCoverwallModeStore("readingLogCoverwallH");
+        const magEl = document.getElementById("coverwallMag");
+        const wEl = document.getElementById("coverwallW");
+        const hEl = document.getElementById("coverwallH");
+        if (magEl) magEl.value = String(magRaw ? Math.max(1, Math.min(4, Math.round(Number(magRaw) || 1))) : 1);
+        if (wEl) wEl.value = String(wRaw ? Math.max(320, Math.round(Number(wRaw) || 1020)) : 1020);
+        if (hEl) hEl.value = String(hRaw ? Math.max(200, Math.round(Number(hRaw) || 1484)) : 1484);
+      } catch (e) {}
+      coverwallMaxBooks = loadCoverwallMaxBooks();
+      const maxEl = document.getElementById("coverwallMaxBooks");
+      if (maxEl) maxEl.value = String(coverwallMaxBooks);
+      const fontEl = document.getElementById("coverwallFont");
+      if (fontEl) fontEl.value = coverwallFont;
+    }
+    function fitCoverwallPosterHeight() {
+      const size = coverwallSize();
+      const posterEl = document.querySelector("#coverwallStage .coverwall-poster");
+      const innerEl = posterEl && posterEl.querySelector(".coverwall-inner");
+      const monthsEl = posterEl && posterEl.querySelector(".cw-months");
+      if (!posterEl || !innerEl || !monthsEl) return;
+      posterEl.style.height = size.h + "px";
+      posterEl.style.minHeight = size.h + "px";
+      innerEl.style.minHeight = size.h + "px";
+      monthsEl.style.justifyContent = "flex-start";
+      const last = monthsEl.querySelector(".cw-month:last-child");
+      if (!last) return;
+      const innerBox = innerEl.getBoundingClientRect();
+      const lastBox = last.getBoundingClientRect();
+      const padBottom = parseFloat(getComputedStyle(innerEl).paddingBottom) || 0;
+      const slack = (innerBox.bottom - padBottom) - lastBox.bottom;
+      if (slack < -2) {
+        posterEl.style.height = "auto";
+        posterEl.style.minHeight = size.h + "px";
+      }
+    }
+    function bookByIdSafe(id) {
+      const books = (bookData && bookData.books) || [];
+      return books.find((b) => String(b.id) === String(id)) || null;
     }
     function reportMonthBooks(opts) {
       const ignoreStatus = !!(opts && opts.ignoreStatus);
+      const y = (opts && opts.year) || year;
+      const m = (opts && opts.month) || month;
       const books = (bookData && bookData.books) || [];
-      const key = year + "-" + pad(month);
+      const key = y + "-" + pad(m);
       const list = books.filter((book) => {
         if (!bookIsFinished(book)) return false;
         const fin = String(book.finishDate || "").slice(0, 7);
@@ -19494,6 +20667,37 @@
         return String(a.title || "").localeCompare(String(b.title || ""), "zh");
       });
       return list;
+    }
+    function reportMonthHasRecords(y, m) {
+      y = y || year;
+      m = m || month;
+      const payload = reportMonthCache[y + "-" + m];
+      if (payload) {
+        const recs = payload.records;
+        if (Array.isArray(recs) && recs.length) return true;
+        if (Number(payload.totalMinutes) > 0) return true;
+        return false;
+      }
+      return reportMonthBooks({ ignoreStatus: true, year: y, month: m }).length > 0;
+    }
+    async function ensureReportMonthCache(y, m) {
+      const key = y + "-" + m;
+      if (reportMonthCache[key]) return reportMonthCache[key];
+      try { reportMonthCache[key] = await api("/api/month?year=" + y + "&month=" + m); } catch (e) {}
+      return reportMonthCache[key];
+    }
+    async function findRecordedReportMonth(fromY, fromM, delta) {
+      let y = fromY;
+      let m = fromM;
+      for (let i = 0; i < 48; i++) {
+        const next = shiftYM(y, m, delta);
+        if (delta < 0 && isBeforeStart(next.year, next.month)) return null;
+        y = next.year;
+        m = next.month;
+        await ensureReportMonthCache(y, m);
+        if (reportMonthHasRecords(y, m)) return { year: y, month: m };
+      }
+      return null;
     }
     function reportDurationLabel(minutes) {
       const total = Math.max(0, Math.floor(Number(minutes) || 0));
@@ -19554,11 +20758,142 @@
       return lines.filter(Boolean).slice(0, 5).join("\n");
     }
     function chunkReportBooks(books) {
-      if (reportCountOn) return [books.slice()];
+      if (reportScrollOn) return [books.slice()];
       const n = Math.max(1, reportBooksPer);
       const pages = [];
       for (let i = 0; i < books.length; i += n) pages.push(books.slice(i, i + n));
       return pages.length ? pages : [[]];
+    }
+    function reportFontStack() {
+      const fam = String(reportFont || "").trim();
+      if (!fam) return '"XiquejuzhentiJT", "Songti SC", serif';
+      return '"' + fam.replace(/"/g, "") + '", "XiquejuzhentiJT", "Songti SC", serif';
+    }
+    function reportTitleExcerptWidths(width) {
+      const padL = Math.round(width * (Number(reportPad.l) || 0) / 100);
+      const padR = Math.round(width * (Number(reportPad.r) || 0) / 100);
+      const unit = width / 1020.47;
+      const coverW = 137.36 * unit;
+      const gapCover = 23.49 * unit;
+      const gapExcerpt = Math.max(4, 22 * (width / 1020) * 0.5);
+      const infoW0 = 340 * (width / 1020);
+      const excerptW0 = Math.max(80, width - padL - padR - 30 - coverW - gapCover - infoW0 - gapExcerpt);
+      const infoW = Math.max(80, infoW0 - excerptW0 * 0.2);
+      const excerptW = Math.max(80, width - padL - padR - 30 - coverW - gapCover - infoW - gapExcerpt);
+      return { infoW: infoW, excerptW: excerptW };
+    }
+    function applyReportPosterVars(poster, pageBooks) {
+      if (!poster) return;
+      const size = reportSize();
+      const booksOnPage = (pageBooks && pageBooks.length) || 0;
+      const count = reportScrollOn ? Math.max(1, booksOnPage) : Math.max(1, booksOnPage || reportBooksPer);
+      const scale = reportTitleScale / 100;
+      const padL = Math.round(size.w * (Number(reportPad.l) || 0) / 100);
+      const padR = Math.round(size.w * (Number(reportPad.r) || 0) / 100);
+      const tFrac = (Number(reportPad.t) || 0) / 100;
+      const bFrac = (Number(reportPad.b) || 0) / 100;
+      const layoutW = size.w > 1200 ? 1200 : size.w;
+      const unit = layoutW / 1020.47;
+      const spaceUnit = size.w / 1020.47;
+      const coverW = 137.36 * unit;
+      const coverH = 184.42 * unit;
+      const gapCover = 23.49 * spaceUnit * 1.15;
+      const gapExcerpt = Math.max(4, 22 * (size.w / 1020) * 0.5) * 1.15;
+      const baseWidths = reportTitleExcerptWidths(layoutW);
+      const widthScale = size.w > 1200 ? (size.w / 1200) : 1;
+      const infoW = Math.max(80, baseWidths.infoW * widthScale);
+      const excerptW = Math.max(80, baseWidths.excerptW * widthScale);
+      let posterH = size.h;
+      let padT = Math.round(posterH * tFrac);
+      let padB = Math.round(posterH * bFrac);
+      let loose = 1;
+      let rowH;
+      let gapY;
+      const titleGap = Math.max(0, Math.round(Number(reportTitleGap) || 0));
+      if (reportScrollOn) {
+        rowH = Math.max(48, size.h);
+        loose = Math.max(0.5, rowH / 220);
+        gapY = Math.max(0, (rowH - coverH) / 2);
+        padT = Math.round(rowH * tFrac);
+        padB = Math.round(rowH * bFrac);
+        const topH = Math.round(28 * loose);
+        const heroH = Math.round(168 * scale * loose + titleGap * 2);
+        posterH = Math.max(200, padT + topH + heroH + count * rowH + padB);
+        poster.classList.add("is-lianxu");
+      } else {
+        const topH = 28;
+        const heroH = Math.round(168 * scale + titleGap * 2);
+        const avail = Math.max(80, posterH - padT - padB - topH - heroH);
+        const slots = Math.max(1, reportBooksPer);
+        rowH = Math.max(48, avail / slots);
+        gapY = Math.max(0, (rowH - coverH) / 2);
+        poster.classList.remove("is-lianxu");
+      }
+      poster.style.width = size.w + "px";
+      poster.style.height = posterH + "px";
+      poster.style.setProperty("--rp-bg", reportPalette.bg);
+      poster.style.setProperty("--rp-ink", reportPalette.ink);
+      poster.style.setProperty("--rp-small", reportPalette.small);
+      poster.style.setProperty("--rp-accent", reportPalette.accent);
+      poster.style.setProperty("--rp-line", reportPalette.line || REPORT_PALETTE_DEFAULT.line);
+      poster.style.setProperty("--rp-muted", reportPalette.small);
+      poster.style.setProperty("--rp-font", reportFontStack());
+      poster.style.setProperty("--rp-pad-l", padL + "px");
+      poster.style.setProperty("--rp-pad-r", padR + "px");
+      poster.style.setProperty("--rp-pad-t", padT + "px");
+      poster.style.setProperty("--rp-pad-b", padB + "px");
+      poster.style.setProperty("--rp-gap-cover", gapCover + "px");
+      poster.style.setProperty("--rp-gap-excerpt", gapExcerpt + "px");
+      poster.style.setProperty("--rp-excerpt-shift", (gapExcerpt - gapCover) + "px");
+      poster.style.setProperty("--rp-gap-y", gapY + "px");
+      poster.style.setProperty("--rp-title-scale", String(scale));
+      poster.style.setProperty("--rp-title-gap", titleGap + "px");
+      poster.style.setProperty("--rp-title-gap-top", Math.max(0, titleGap - 4) + "px");
+      poster.style.setProperty("--rp-loose", String(loose));
+      poster.style.setProperty("--rp-row-h", rowH + "px");
+      poster.style.setProperty("--rp-cover-w", coverW + "px");
+      poster.style.setProperty("--rp-cover-h", coverH + "px");
+      poster.style.setProperty("--rp-info-w", infoW + "px");
+      poster.style.setProperty("--rp-excerpt-w", excerptW + "px");
+      poster.style.setProperty("--rp-ink-50", hexToRgba(reportPalette.ink || REPORT_PALETTE_DEFAULT.ink, 0.5));
+      poster.style.setProperty("--rp-title-size", (49.01 * 0.9 * 0.95 * unit) + "px");
+      poster.style.setProperty("--rp-by-size", (16.81 * unit) + "px");
+      poster.style.setProperty("--rp-meta-size", (17.36 * unit) + "px");
+      poster.style.setProperty("--rp-excerpt-size", (21 * unit) + "px");
+      poster.style.setProperty("--rp-by-gap", (16.82 * 0.9 * 0.8 * unit) + "px");
+      poster.style.setProperty("--rp-meta-gap", (23.16 * 0.7 * 1.15 * unit) + "px");
+      poster.style.setProperty("--rp-excerpt-lh", String(1.2 * 1.15));
+      poster.style.background = reportPalette.bg;
+      poster.style.color = reportPalette.ink;
+      poster.style.fontFamily = reportFontStack();
+    }
+    function fitReportHero(poster) {
+      if (!poster || !poster.clientWidth) return;
+      const hero = poster.querySelector(".rp-hero");
+      const left = poster.querySelector(".rp-hero-left");
+      const stats = poster.querySelector(".rp-stats");
+      if (!hero || !left || !stats) return;
+      const requested = Number(poster.style.getPropertyValue("--rp-title-scale")) || 1;
+      const prevTransform = poster.style.transform;
+      poster.style.transform = "none";
+      poster.style.setProperty("--rp-title-scale", String(requested));
+      let scale = requested;
+      const leftEdge = () => {
+        let right = left.getBoundingClientRect().right;
+        left.querySelectorAll("*").forEach((el) => {
+          right = Math.max(right, el.getBoundingClientRect().right);
+        });
+        return right;
+      };
+      for (let i = 0; i < 20; i++) {
+        const gap = stats.getBoundingClientRect().left - leftEdge();
+        const heroRight = hero.getBoundingClientRect().right;
+        if (gap >= 16 && stats.getBoundingClientRect().right <= heroRight + 12) break;
+        scale = Math.max(0.4, Math.round((scale - 0.05) * 100) / 100);
+        poster.style.setProperty("--rp-title-scale", String(scale));
+        if (scale <= 0.4) break;
+      }
+      poster.style.transform = prevTransform;
     }
     function paintReportChrome() {
       const label = document.getElementById("reportMonthLabel");
@@ -19567,21 +20902,18 @@
       const next = document.getElementById("reportNext");
       if (prev) prev.disabled = ymStamp(year, month) <= ymStamp(CAL_START_Y, CAL_START_M);
       if (next) next.disabled = false;
-      const scrollBtn = document.getElementById("reportScrollBtn");
-      if (scrollBtn) {
-        scrollBtn.classList.toggle("on", reportScrollOn);
-        scrollBtn.setAttribute("aria-pressed", reportScrollOn ? "true" : "false");
-      }
-      const countBtn = document.getElementById("reportCountBtn");
       const countInp = document.getElementById("reportCount");
-      if (countBtn) {
-        countBtn.classList.toggle("on", reportCountOn);
-        countBtn.setAttribute("aria-pressed", reportCountOn ? "true" : "false");
-      }
       if (countInp) {
-        countInp.disabled = !!reportCountOn;
         countInp.value = String(reportBooksPer);
+        countInp.disabled = !!reportScrollOn;
+        countInp.title = reportScrollOn ? "连续模式下显示当月全部书籍" : "每张海报书数";
       }
+      const hEl = document.getElementById("reportH");
+      if (hEl) hEl.min = reportScrollOn ? "48" : "200";
+      const scaleInp = document.getElementById("reportTitleScale");
+      if (scaleInp) scaleInp.value = String(reportTitleScale);
+      const gapInp = document.getElementById("reportTitleGap");
+      if (gapInp) gapInp.value = String(reportTitleGap);
       const previewBtn = document.getElementById("reportPreviewBtn");
       if (previewBtn) {
         previewBtn.classList.toggle("on", reportPreviewOn);
@@ -19589,24 +20921,67 @@
       }
       const zoomEl = document.getElementById("reportViewZoom");
       if (zoomEl) zoomEl.value = String(reportZoomPct);
-      document.body.classList.toggle("report-scroll-off", !reportScrollOn);
       document.body.classList.toggle("report-preview-on", !!reportPreviewOn && viewMode === "report");
+      document.body.classList.toggle("report-scroll-on", !!reportScrollOn && viewMode === "report");
+      const scrollBtn = document.getElementById("reportScrollBtn");
+      if (scrollBtn) {
+        scrollBtn.classList.toggle("on", !!reportScrollOn);
+        scrollBtn.setAttribute("aria-pressed", reportScrollOn ? "true" : "false");
+        scrollBtn.title = reportScrollOn ? "连续：每页显示当月全部书籍，高度为书行高度，左右键切换月份" : "单页显示，左右键切换每一页";
+      }
+      paintReportPadChrome();
+    }
+    function paintReportPadChrome() {
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val + "%"; };
+      set("reportPadL", reportPad.l); set("reportPadR", reportPad.r);
+      set("reportPadT", reportPad.t); set("reportPadB", reportPad.b);
+      setTxt("reportPadLPct", reportPad.l); setTxt("reportPadRPct", reportPad.r);
+      setTxt("reportPadTPct", reportPad.t); setTxt("reportPadBPct", reportPad.b);
+      const lr = document.getElementById("reportPadLinkLR");
+      const tb = document.getElementById("reportPadLinkTB");
+      if (lr) {
+        lr.classList.toggle("on", !!reportPad.linkLR);
+        lr.setAttribute("aria-pressed", reportPad.linkLR ? "true" : "false");
+      }
+      if (tb) {
+        tb.classList.toggle("on", !!reportPad.linkTB);
+        tb.setAttribute("aria-pressed", reportPad.linkTB ? "true" : "false");
+      }
     }
     function paintReportMode() {
       paintReportChrome();
       if (viewMode !== "report") {
         document.body.classList.remove("report-preview-on");
+        closeReportPaletteMenu();
+      } else {
+        syncMatteSliders();
       }
     }
-    function reportPosterHtml(pageBooks, pageIndex, pageCount) {
+    function syncMatteSliders() {
+      let pct = 100;
+      try {
+        const raw = localStorage.getItem(PREVIEW_MATTE_KEY);
+        if (raw != null && raw !== "") pct = clampPreviewMatteOpacity(raw);
+      } catch (e) {}
+      ["previewMatteOpacity", "reportMatteOpacity", "coverwallMatteOpacity"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(pct);
+      });
+      applyPreviewMatteOpacity(pct);
+    }
+    function reportPosterHtml(pageBooks, pageIndex, y, m, stats) {
+      y = y || year;
+      m = m || month;
+      stats = stats || reportRangeStats;
       const size = reportSize();
-      const dim = new Date(year, month, 0).getDate();
-      const finishedCount = reportMonthBooks({ ignoreStatus: true }).length;
-      const dur = reportDurationLabel(reportRangeStats.totalMinutes);
-      const avg = Math.max(0, Math.round(Number(reportRangeStats.avgMinutes) || 0));
-      const words = statsWordsWanLabel(reportRangeStats.totalWords);
+      const dim = new Date(y, m, 0).getDate();
+      const finishedCount = reportMonthBooks({ ignoreStatus: true, year: y, month: m }).length;
+      const dur = reportDurationLabel(stats.totalMinutes);
+      const avg = Math.max(0, Math.round(Number(stats.avgMinutes) || 0));
+      const words = statsWordsWanLabel(stats.totalWords);
       const rows = (pageBooks || []).map((book) => {
-        const excerpt = (reportExcerptMap[book.id] && reportExcerptMap[book.id].text) || "";
+        const excerpt = reportExcerptText(book.id);
         const cover = coverSrc(book.cover);
         return (
           '<div class="rp-row">' +
@@ -19616,37 +20991,120 @@
               '<div class="rp-by">' + escapeHtml(reportByline(book)) + "</div>" +
               '<div class="rp-meta">' + escapeHtml(reportWordsLabel(book.wordCount) + " · " + reportBookDurationLabel(book.seconds)) + "</div>" +
             "</div>" +
-            '<div class="rp-excerpt" data-excerpt="' + escapeHtml(excerpt) + '"></div>' +
+            '<div class="rp-excerpt" data-book-id="' + escapeHtml(String(book.id || "")) + '" data-excerpt="' + escapeHtml(excerpt) + '"></div>' +
           "</div>"
         );
       }).join("");
       return (
-        '<article class="report-poster" data-page="' + pageIndex + '" style="width:' + size.w + "px;height:" + size.h + 'px">' +
-          '<div class="report-poster-inner' + ((pageBooks && pageBooks.length > 4) ? " rp-dense" : "") + ((pageBooks && pageBooks.length > 0 && pageBooks.length < 3) ? " rp-sparse" : "") + '" style="transform:scale(' + (size.w / 1020) + "," + (size.h / 1361) + ')">' +
-          '<div class="rp-top"><span>' + year + ' 书历年报</span><i></i><span>READING LOG</span></div>' +
-          '<div class="rp-hero"><div class="rp-hero-left">' +
-            '<div class="rp-month">' + REPORT_MONTHS[month - 1] + "</div>" +
-            '<div class="rp-when"><div class="rp-range">' + year + "." + month + ".1 ~ " + year + "." + month + "." + dim + "</div>" +
-            '<div class="rp-en">' + REPORT_MONTHS_EN[month - 1] + "</div></div></div>" +
+        '<article class="report-poster" data-page="' + pageIndex + '" data-year="' + y + '" data-month="' + m + '" style="width:' + size.w + "px;height:" + size.h + 'px">' +
+          '<div class="report-poster-inner">' +
+          '<div class="rp-top"><span>' + y + ' 书历月报</span><i></i><span>READING LOG</span></div>' +
+          '<div class="rp-hero-slot"><div class="rp-hero"><div class="rp-hero-left">' +
+            '<div class="rp-month">' + REPORT_MONTHS[m - 1] + "</div>" +
+            '<div class="rp-when"><div class="rp-range">' + y + "." + m + ".1 ~ " + y + "." + m + "." + dim + "</div>" +
+            '<div class="rp-en">' + REPORT_MONTHS_EN[m - 1] + "</div></div></div>" +
             '<div class="rp-stats"><div class="rp-dur">' + escapeHtml(dur) + "</div>" +
             '<div class="rp-sub">日均阅读' + avg + "分钟 · 读完" + finishedCount + "本 · 阅读" + words + "万字</div></div>" +
-          "</div>" +
-          '<div class="rp-books">' + (rows || '<div class="rp-empty">' + (reportMonthBooks({ ignoreStatus: true }).length ? "没有符合筛选的书" : "这个月还没有读完的书") + "</div>") + "</div>" +
+          "</div></div>" +
+          '<div class="rp-books">' + (rows || '<div class="rp-empty">' + (reportMonthBooks({ ignoreStatus: true, year: y, month: m }).length ? "没有符合筛选的书" : "这个月还没有读完的书") + "</div>") + "</div>" +
           "</div></article>"
       );
     }
+    function loadReportExcerptEdits() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("readingLogReportExcerptEdits") || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (e) { return {}; }
+    }
+    function persistReportExcerptEdits() {
+      try { localStorage.setItem("readingLogReportExcerptEdits", JSON.stringify(reportExcerptEdits)); } catch (e) {}
+    }
+    function reportExcerptText(bookId) {
+      const id = String(bookId || "");
+      if (id && Object.prototype.hasOwnProperty.call(reportExcerptEdits, id)) return String(reportExcerptEdits[id] || "");
+      return (reportExcerptMap[id] && reportExcerptMap[id].text) || "";
+    }
     function applyReportExcerptWrap(root) {
       (root || document).querySelectorAll(".rp-excerpt").forEach((el) => {
+        if (el.isContentEditable && document.activeElement === el) return;
         const text = el.getAttribute("data-excerpt") || "";
         const width = Math.max(80, el.clientWidth || 360);
-        const dense = !!(el.closest && el.closest(".rp-dense"));
-        el.textContent = wrapReportExcerpt(text, width, (dense ? "13px" : "20px") + " XiquejuzhentiJT, serif");
+        const size = Math.max(10, parseFloat(getComputedStyle(el).fontSize) || 21);
+        el.textContent = wrapReportExcerpt(text, width, size + "px " + reportFontStack());
+        if (el.closest && el.closest("#reportStage")) bindReportExcerptEdit(el);
       });
+    }
+    function bindReportExcerptEdit(el) {
+      if (!el || el.dataset.editBound === "1") return;
+      el.dataset.editBound = "1";
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (el.isContentEditable) return;
+        const raw = el.getAttribute("data-excerpt") || "";
+        el.textContent = raw;
+        el.contentEditable = "true";
+        el.focus();
+      });
+      el.addEventListener("blur", () => {
+        if (!el.isContentEditable) return;
+        const id = String(el.dataset.bookId || "");
+        const text = String(el.innerText || "").replace(/\u00a0/g, " ").trim();
+        el.contentEditable = "false";
+        el.setAttribute("data-excerpt", text);
+        if (id) {
+          reportExcerptEdits[id] = text;
+          persistReportExcerptEdits();
+        }
+        const width = Math.max(80, el.clientWidth || 360);
+        const size = Math.max(10, parseFloat(getComputedStyle(el).fontSize) || 21);
+        el.textContent = wrapReportExcerpt(text, width, size + "px " + reportFontStack());
+      });
+    }
+    function layoutPagedReportRows(poster) {
+      if (!poster || poster.classList.contains("is-lianxu")) return;
+      const inner = poster.querySelector(".report-poster-inner");
+      const top = poster.querySelector(".rp-top");
+      const hero = poster.querySelector(".rp-hero-slot");
+      if (!inner || !top || !hero) return;
+      const cs = getComputedStyle(inner);
+      const padT = parseFloat(cs.paddingTop) || 0;
+      const padB = parseFloat(cs.paddingBottom) || 0;
+      const titleArea = (top.offsetHeight || 0) + (hero.offsetHeight || 0);
+      const slots = Math.max(1, reportBooksPer);
+      const rowH = Math.max(48, (poster.offsetHeight - padT - padB - titleArea) / slots);
+      const coverH = parseFloat(poster.style.getPropertyValue("--rp-cover-h")) || 184;
+      poster.style.setProperty("--rp-row-h", rowH + "px");
+      poster.style.setProperty("--rp-gap-y", Math.max(0, (rowH - coverH) / 2) + "px");
+    }
+    function layoutPosterScale(viewId, stageSel, slotSel, size, zoomPct) {
+      const view = document.getElementById(viewId);
+      if (!view) return 1;
+      const availW = Math.max(120, view.clientWidth - 32);
+      let availH = Math.max(120, view.clientHeight - 32);
+      if (viewId === "reportView") {
+        const thumbs = document.getElementById("reportThumbs");
+        if (reportPreviewOn && thumbs && getComputedStyle(thumbs).display !== "none") {
+          const overlap = view.getBoundingClientRect().bottom - thumbs.getBoundingClientRect().top;
+          if (overlap > 0) availH = Math.max(120, availH - overlap);
+        }
+      }
+      const fit = Math.min(availW / size.w, availH / size.h, 1);
+      const scale = fit * (zoomPct / 100);
+      document.querySelectorAll(slotSel).forEach((slot) => {
+        slot.style.width = Math.round(size.w * scale) + "px";
+        slot.style.height = Math.round(size.h * scale) + "px";
+        const poster = slot.querySelector(stageSel);
+        if (poster) {
+          poster.style.transform = "scale(" + scale + ")";
+          poster.style.transformOrigin = "top left";
+        }
+      });
+      return scale;
     }
     function layoutReportScale() {
       const view = document.getElementById("reportView");
+      if (!view) return 1;
       const size = reportSize();
-      if (!view) return;
       const availW = Math.max(120, view.clientWidth - 32);
       let availH = Math.max(120, view.clientHeight - 32);
       const thumbs = document.getElementById("reportThumbs");
@@ -19654,65 +21112,144 @@
         const overlap = view.getBoundingClientRect().bottom - thumbs.getBoundingClientRect().top;
         if (overlap > 0) availH = Math.max(120, availH - overlap);
       }
-      const fit = Math.min(availW / size.w, availH / size.h, 1);
+      const posterNow = document.querySelector("#reportStage .report-poster");
+      const posterHNow = posterNow ? (parseFloat(posterNow.style.height) || posterNow.offsetHeight || size.h) : size.h;
+      const fit = Math.min(availW / size.w, availH / posterHNow, 1);
       const scale = fit * (reportZoomPct / 100);
+      let slotH = 0;
       document.querySelectorAll("#reportStage .report-poster-slot").forEach((slot) => {
-        slot.style.width = Math.round(size.w * scale) + "px";
-        slot.style.height = Math.round(size.h * scale) + "px";
         const poster = slot.querySelector(".report-poster");
+        const h = poster ? (parseFloat(poster.style.height) || poster.offsetHeight || size.h) : size.h;
+        slotH = Math.round(h * scale);
+        slot.style.width = Math.round(size.w * scale) + "px";
+        slot.style.height = slotH + "px";
         if (poster) {
           poster.style.transform = "scale(" + scale + ")";
           poster.style.transformOrigin = "top left";
         }
       });
+      const stage = document.getElementById("reportStage");
+      if (stage) {
+        const remainH = stage.clientHeight;
+        stage.style.justifyContent = slotH > 0 && slotH < remainH - 1 ? "center" : "flex-start";
+      }
+      return scale;
+    }
+    function monthStatsFromPayload(payload) {
+      return {
+        totalMinutes: Number(payload && payload.totalMinutes) || 0,
+        avgMinutes: Number(payload && payload.avgMinutes) || 0,
+        totalWords: Number(payload && payload.totalWords) || 0
+      };
     }
     function paintReportThumbs() {
       const bar = document.getElementById("reportThumbs");
       if (!bar) return;
       bar.innerHTML = "";
       if (!reportPreviewOn || viewMode !== "report") return;
-      reportPages.forEach((page, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "report-thumb" + (idx === reportPageIndex ? " on" : "");
-        btn.title = "第" + (idx + 1) + "张";
-        const src = document.querySelector('#reportStage .report-poster[data-page="' + idx + '"]');
-        if (src) {
-          const clone = src.cloneNode(true);
-          clone.removeAttribute("data-page");
-          clone.style.transform = "scale(" + (48 / Math.max(1, reportSize().w)) + ")";
-          clone.style.width = reportSize().w + "px";
-          clone.style.height = reportSize().h + "px";
-          clone.style.transformOrigin = "top left";
-          clone.style.boxShadow = "none";
-          btn.appendChild(clone);
-        } else {
-          const face = document.createElement("div");
-          face.className = "report-thumb-face";
-          face.textContent = REPORT_MONTHS[month - 1] + (reportPages.length > 1 ? " " + (idx + 1) : "");
-          btn.appendChild(face);
+      bar.style.setProperty("--thumb-split", reportPalette.bg || REPORT_PALETTE_DEFAULT.bg);
+      const size = reportSize();
+      let prevMonth = 0;
+      for (let m = 1; m <= 12; m++) {
+        if (isBeforeStart(year, m)) continue;
+        if (!reportMonthHasRecords(year, m)) continue;
+        const books = reportMonthBooks({ year: year, month: m });
+        const pages = chunkReportBooks(books);
+        const stats = (m === month) ? reportRangeStats : monthStatsFromPayload(reportMonthCache[year + "-" + m]);
+        if (prevMonth && pages.length) {
+          const split = document.createElement("i");
+          split.className = "report-thumb-split";
+          split.setAttribute("aria-hidden", "true");
+          bar.appendChild(split);
         }
-        btn.onclick = () => showReportPage(idx, true);
-        bar.appendChild(btn);
-      });
-      const current = bar.querySelector(".report-thumb.on");
-      if (current && current.scrollIntoView) current.scrollIntoView({ inline: "center", block: "nearest" });
+        prevMonth = m;
+        pages.forEach((page, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const on = m === month && idx === reportPageIndex;
+          btn.className = "report-thumb" + (on ? " on" : "");
+          btn.title = year + "年" + m + "月" + (pages.length > 1 ? " · " + (idx + 1) : "");
+          btn.dataset.month = String(m);
+          btn.dataset.page = String(idx);
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "width:48px;height:64px;overflow:hidden;position:relative;";
+          wrap.innerHTML = reportPosterHtml(page, idx, year, m, stats);
+          const poster = wrap.querySelector(".report-poster");
+          if (poster) {
+            applyReportPosterVars(poster, page);
+            poster.style.transform = "scale(" + (48 / Math.max(1, size.w)) + ")";
+            poster.style.transformOrigin = "top left";
+            poster.style.boxShadow = "none";
+          }
+          btn.appendChild(wrap);
+          btn.onclick = () => {
+            month = m;
+            reportPageIndex = idx;
+            persistLastView();
+            loadReport(false).catch((e) => showErr(e.message));
+          };
+          bar.appendChild(btn);
+        });
+      }
+      applyReportExcerptWrap(bar);
+      centerReportThumb();
+    }
+    function centerReportThumb() {
+      const bar = document.getElementById("reportThumbs");
+      const current = bar && bar.querySelector(".report-thumb.on");
+      if (!bar || !current) return;
+      const centerCurrent = () => {
+        const barRect = bar.getBoundingClientRect();
+        const curRect = current.getBoundingClientRect();
+        if (!barRect.width || !curRect.width) return;
+        const delta = (curRect.left + curRect.width / 2) - (barRect.left + barRect.width / 2);
+        bar.scrollLeft += delta;
+      };
+      centerCurrent();
+      requestAnimationFrame(centerCurrent);
+      setTimeout(centerCurrent, 40);
+      setTimeout(centerCurrent, 160);
     }
     function showReportPage(index, scroll) {
       if (!reportPages.length) return;
       reportPageIndex = Math.max(0, Math.min(reportPages.length - 1, index));
-      const stage = document.getElementById("reportStage");
-      if (!stage) return;
-      if (!reportScrollOn) {
-        renderReport();
-        return;
+      renderReport();
+    }
+    function reportYearPages() {
+      const pages = [];
+      for (let m = 1; m <= 12; m++) {
+        if (isBeforeStart(year, m)) continue;
+        if (!reportMonthHasRecords(year, m)) continue;
+        const books = reportMonthBooks({ year: year, month: m });
+        const chunks = chunkReportBooks(books);
+        const stats = (m === month) ? reportRangeStats : monthStatsFromPayload(reportMonthCache[year + "-" + m]);
+        chunks.forEach((page, idx) => {
+          pages.push({ year: year, month: m, index: idx, books: page, stats: stats });
+        });
       }
-      const slot = stage.querySelector('.report-poster-slot[data-page="' + reportPageIndex + '"]');
-      if (scroll && slot && slot.scrollIntoView) slot.scrollIntoView({ block: "center", behavior: "smooth" });
-      paintReportThumbs();
+      return pages;
+    }
+    function scrollReportPageIntoView() {
+      const slot = document.querySelector('#reportStage .report-poster-slot[data-month="' + month + '"][data-page="' + reportPageIndex + '"]');
+      if (slot && slot.scrollIntoView) slot.scrollIntoView({ block: "center" });
     }
     function shiftReportPoster(delta) {
-      showReportPage(reportPageIndex + delta, true);
+      const nextIndex = reportPageIndex + delta;
+      if (nextIndex >= 0 && nextIndex < reportPages.length) {
+        showReportPage(nextIndex, true);
+        return;
+      }
+      findRecordedReportMonth(year, month, delta > 0 ? 1 : -1).then((found) => {
+        if (!found) return;
+        year = found.year;
+        month = found.month;
+        persistLastView();
+        return loadReport(false).then(() => {
+          reportPages = chunkReportBooks(reportMonthBooks());
+          reportPageIndex = delta > 0 ? 0 : Math.max(0, reportPages.length - 1);
+          renderReport();
+        });
+      }).catch((e) => showErr(e.message));
     }
     function renderReport() {
       const stage = document.getElementById("reportStage");
@@ -19721,14 +21258,63 @@
       const books = reportMonthBooks();
       reportPages = chunkReportBooks(books);
       if (reportPageIndex >= reportPages.length) reportPageIndex = Math.max(0, reportPages.length - 1);
-      stage.innerHTML = reportPages.map((page, idx) => {
-        const hide = !reportScrollOn && idx !== reportPageIndex;
-        return '<div class="report-poster-slot" data-page="' + idx + '"' + (hide ? ' style="display:none"' : "") + ">" + reportPosterHtml(page, idx, reportPages.length) + "</div>";
-      }).join("");
+      if (!reportMonthHasRecords(year, month)) {
+        stage.innerHTML = "";
+        paintReportThumbs();
+        paintStatusFilter();
+        return;
+      }
+      const page = reportPages[reportPageIndex] || [];
+      stage.innerHTML = '<div class="report-poster-slot" data-month="' + month + '" data-page="' + reportPageIndex + '">' + reportPosterHtml(page, reportPageIndex, year, month, reportRangeStats) + "</div>";
+      const poster = stage.querySelector(".report-poster");
+      applyReportPosterVars(poster, page);
+      fitReportHero(poster);
+      layoutPagedReportRows(poster);
       layoutReportScale();
+      stage.querySelectorAll(".report-poster").forEach((item) => {
+        fitReportHero(item);
+        layoutPagedReportRows(item);
+      });
       applyReportExcerptWrap(stage);
       paintReportThumbs();
+      centerReportThumb();
       paintStatusFilter();
+    }
+    async function ensureReportFont() {
+      const fam = String(reportFont || "").trim();
+      if (!fam) return;
+      try {
+        const face = new FontFace(fam, "url(" + JSON.stringify("/api/fonts/file?name=" + encodeURIComponent(fam)) + ")");
+        const loaded = await face.load();
+        document.fonts.add(loaded);
+      } catch (e) {}
+    }
+    async function prefetchReportExcerpts() {
+      const ids = [];
+      for (let m = 1; m <= 12; m++) {
+        if (isBeforeStart(year, m)) continue;
+        reportMonthBooks({ ignoreStatus: true, year: year, month: m }).forEach((b) => {
+          if (b && b.id && !reportExcerptMap[b.id]) ids.push(b.id);
+        });
+      }
+      if (!ids.length) return;
+      try {
+        const payload = await api("/api/report/excerpts?ids=" + encodeURIComponent(ids.join(",")));
+        if (payload && payload.excerpts) reportExcerptMap = Object.assign({}, reportExcerptMap, payload.excerpts);
+        if (viewMode === "report") applyReportExcerptWrap(document.getElementById("reportStage"));
+      } catch (e) {}
+    }
+    async function prefetchReportMonths() {
+      const jobs = [];
+      for (let m = 1; m <= 12; m++) {
+        if (isBeforeStart(year, m)) continue;
+        const key = year + "-" + m;
+        if (reportMonthCache[key]) continue;
+        jobs.push(api("/api/month?year=" + year + "&month=" + m).then((payload) => {
+          reportMonthCache[key] = payload;
+        }).catch(() => {}));
+      }
+      if (jobs.length) await Promise.all(jobs);
     }
     async function loadReport(doSync) {
       const gen = ++reportLoadGen;
@@ -19742,11 +21328,8 @@
         async function paintReportData() {
           const range = await api("/api/range?from=" + encodeURIComponent(from) + "&to=" + encodeURIComponent(to));
           if (gen !== reportLoadGen || viewMode !== "report") return false;
-          reportRangeStats = {
-            totalMinutes: Number(range && range.totalMinutes) || 0,
-            avgMinutes: Number(range && range.avgMinutes) || 0,
-            totalWords: Number(range && range.totalWords) || 0
-          };
+          reportRangeStats = monthStatsFromPayload(range);
+          reportMonthCache[year + "-" + month] = range;
           const books = reportMonthBooks({ ignoreStatus: true });
           const ids = books.map((b) => b.id).filter(Boolean);
           if (ids.length) {
@@ -19756,11 +21339,27 @@
             } catch (e) {}
           }
           if (gen !== reportLoadGen || viewMode !== "report") return false;
+          await ensureReportFont();
           if (document.fonts && document.fonts.load) {
             try { await document.fonts.load("20px XiquejuzhentiJT"); } catch (e) {}
           }
-          reportPageIndex = 0;
           renderReport();
+          prefetchReportMonths().then(async () => {
+            if (gen !== reportLoadGen || viewMode !== "report") return;
+            if (!reportMonthHasRecords(year, month)) {
+              const found = (await findRecordedReportMonth(year, month, 1)) || (await findRecordedReportMonth(year, month, -1));
+              if (found && gen === reportLoadGen && viewMode === "report") {
+                year = found.year;
+                month = found.month;
+                reportPageIndex = 0;
+                persistLastView();
+                await loadReport(false);
+                return;
+              }
+            }
+            renderReport();
+          });
+          prefetchReportExcerpts().catch(() => {});
           return true;
         }
         if (!(await paintReportData())) return;
@@ -19784,68 +21383,241 @@
       }
     }
     async function shiftReportMonth(delta) {
-      const next = shiftYM(year, month, delta);
-      if (isBeforeStart(next.year, next.month)) return;
-      year = next.year;
-      month = next.month;
+      const found = await findRecordedReportMonth(year, month, delta);
+      if (!found) return;
+      year = found.year;
+      month = found.month;
+      reportPageIndex = 0;
       persistLastView();
       await loadReport(false);
+    }
+    async function savePosterImage(poster, size, name, bg) {
+      await ensureHtml2Canvas();
+      if (!poster) throw new Error("没有可保存的海报");
+      const host = document.createElement("div");
+      host.setAttribute("aria-hidden", "true");
+      host.style.cssText = "position:fixed;left:-14000px;top:0;width:" + size.w + "px;height:" + size.h + "px;background:" + bg + ";overflow:hidden;pointer-events:none;";
+      const clone = poster.cloneNode(true);
+      clone.removeAttribute("data-page");
+      clone.style.transform = "none";
+      clone.style.width = size.w + "px";
+      clone.style.height = size.h + "px";
+      clone.style.boxShadow = "none";
+      host.appendChild(clone);
+      document.body.appendChild(host);
+      let canvas;
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const images = Array.from(clone.querySelectorAll("img"));
+        await Promise.all(images.map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
+          img.onload = resolve;
+          img.onerror = resolve;
+        })));
+        applyReportExcerptWrap(clone);
+        canvas = await html2canvas(clone, {
+          scale: size.mag,
+          width: size.w,
+          height: size.h,
+          backgroundColor: bg,
+          useCORS: true,
+          logging: false,
+          windowWidth: size.w,
+          windowHeight: size.h,
+          scrollX: 0,
+          scrollY: 0,
+          x: 0,
+          y: 0
+        });
+      } finally {
+        if (host.parentNode) host.parentNode.removeChild(host);
+      }
+      const blob = await canvasToPngBlob(canvas);
+      const status = document.getElementById("status");
+      if (status) status.textContent = await savePngBlob(name, blob);
     }
     async function saveReportImage() {
       const btn = document.getElementById("reportSaveBtn");
       const prev = btn ? btn.textContent : "";
       if (btn) { btn.disabled = true; btn.textContent = "保存中"; }
       try {
-        await ensureHtml2Canvas();
         const size = reportSize();
-        const poster = document.querySelector('#reportStage .report-poster[data-page="' + reportPageIndex + '"]')
-          || document.querySelector("#reportStage .report-poster");
-        if (!poster) throw new Error("没有可保存的海报");
-        const host = document.createElement("div");
-        host.setAttribute("aria-hidden", "true");
-        host.style.cssText = "position:fixed;left:-14000px;top:0;width:" + size.w + "px;height:" + size.h + "px;background:#f0eae5;overflow:hidden;pointer-events:none;";
-        const clone = poster.cloneNode(true);
-        clone.removeAttribute("data-page");
-        clone.style.transform = "none";
-        clone.style.width = size.w + "px";
-        clone.style.height = size.h + "px";
-        clone.style.boxShadow = "none";
-        host.appendChild(clone);
-        document.body.appendChild(host);
-        let canvas;
-        try {
-          if (document.fonts && document.fonts.ready) await document.fonts.ready;
-          const images = Array.from(clone.querySelectorAll("img"));
-          await Promise.all(images.map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
-            img.onload = resolve;
-            img.onerror = resolve;
-          })));
-          canvas = await html2canvas(clone, {
-            scale: size.mag,
-            width: size.w,
-            height: size.h,
-            backgroundColor: "#f0eae5",
-            useCORS: true,
-            logging: false,
-            windowWidth: size.w,
-            windowHeight: size.h,
-            scrollX: 0,
-            scrollY: 0,
-            x: 0,
-            y: 0
-          });
-        } finally {
-          if (host.parentNode) host.parentNode.removeChild(host);
-        }
-        const blob = await canvasToPngBlob(canvas);
-        const name = "书历报告-" + year + "-" + pad(month) + "-" + (reportPageIndex + 1) + ".png";
-        const status = document.getElementById("status");
-        if (status) status.textContent = await savePngBlob(name, blob);
+        const poster = document.querySelector('#reportStage .report-poster-slot[data-month="' + month + '"][data-page="' + reportPageIndex + '"] .report-poster') || document.querySelector("#reportStage .report-poster");
+        const posterH = poster ? (parseFloat(poster.style.height) || poster.offsetHeight || size.h) : size.h;
+        await savePosterImage(poster, { mag: size.mag, w: size.w, h: posterH }, "书历报告-" + year + "-" + pad(month) + "-" + (reportPageIndex + 1) + ".png", reportPalette.bg);
       } catch (e) {
         showErr(e.message || "保存失败");
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = prev || "保存"; }
       }
+    }
+    function hexToHsvReport(hex) {
+      const v = cssColor(hex);
+      const n = parseInt(v.slice(1), 16);
+      let r = ((n >> 16) & 255) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      let h = 0;
+      if (d) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h *= 60;
+        if (h < 0) h += 360;
+      }
+      return { h: Math.round(h), s: Math.round((max ? d / max : 0) * 100), v: Math.round(max * 100) };
+    }
+    function hsvToHexReport(h, s, v) {
+      s /= 100; v /= 100;
+      const c = v * s;
+      const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+      const m = v - c;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      const to = (n) => ("0" + Math.round((n + m) * 255).toString(16)).slice(-2);
+      return "#" + to(r) + to(g) + to(b);
+    }
+    function paintReportPaletteTracks() {
+      const hEl = document.getElementById("rpHSlide");
+      const sEl = document.getElementById("rpSSlide");
+      const vEl = document.getElementById("rpVSlide");
+      if (!hEl || !sEl || !vEl) return;
+      const h = Number(hEl.value);
+      const s = Number(sEl.value);
+      const hueHex = hsbToHex(h, 100, 100);
+      const brightHex = hsbToHex(h, s, 100);
+      const hTrack = document.getElementById("rpHTrack");
+      const sTrack = document.getElementById("rpSTrack");
+      const bTrack = document.getElementById("rpBTrack");
+      if (hTrack) hTrack.style.backgroundImage = "linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)";
+      if (sTrack) sTrack.style.backgroundImage = "linear-gradient(to right, #808080, " + hueHex + ")";
+      if (bTrack) bTrack.style.backgroundImage = "linear-gradient(to right, #000000, " + brightHex + ")";
+      const hKnob = document.getElementById("rpHKnob");
+      const sKnob = document.getElementById("rpSKnob");
+      const bKnob = document.getElementById("rpBKnob");
+      if (hKnob) hKnob.style.left = rangeKnobPct(hEl) + "%";
+      if (sKnob) sKnob.style.left = rangeKnobPct(sEl) + "%";
+      if (bKnob) bKnob.style.left = rangeKnobPct(vEl) + "%";
+    }
+    function paintReportPaletteUi() {
+      const map = { bg: "reportSwatchBg", ink: "reportSwatchInk", small: "reportSwatchSmall", accent: "reportSwatchAccent", line: "reportSwatchLine" };
+      Object.keys(map).forEach((k) => {
+        const el = document.getElementById(map[k]);
+        if (el) el.style.background = reportPalette[k] || REPORT_PALETTE_DEFAULT[k];
+      });
+      document.querySelectorAll("#reportSwatchRow [data-report-color]").forEach((btn) => {
+        btn.classList.toggle("on", btn.getAttribute("data-report-color") === reportPaletteTarget);
+      });
+      const hsv = hexToHsvReport(reportPalette[reportPaletteTarget] || "#fcf9f5");
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
+      set("rpHSlide", hsv.h); set("rpHVal", hsv.h);
+      set("rpSSlide", hsv.s); set("rpSVal", hsv.s);
+      set("rpVSlide", hsv.v); set("rpVVal", hsv.v);
+      const hex = document.getElementById("rpHexVal");
+      if (hex) hex.value = reportPalette[reportPaletteTarget] || "";
+      paintReportPaletteTracks();
+      paintReportColorBtn();
+      paintSavedPaletteRow("reportPaletteSaved", "readingLogReportSavedPalettes", reportPalette, "bg", "ink", (saved) => {
+        reportPalette = Object.assign({}, REPORT_PALETTE_DEFAULT, saved);
+        persistReportPalette();
+        paintReportPaletteUi();
+        if (viewMode === "report") renderReport();
+      });
+    }
+    function paintReportColorBtn() {
+      const btn = document.getElementById("reportPaletteBtn");
+      if (!btn) return;
+      btn.style.setProperty("--swatch-bg", reportPalette.bg || REPORT_PALETTE_DEFAULT.bg);
+      btn.style.setProperty("--swatch-ink", reportPalette.ink || REPORT_PALETTE_DEFAULT.ink);
+      btn.style.setProperty("--report-swatch", reportPalette.bg || REPORT_PALETTE_DEFAULT.bg);
+      btn.style.setProperty("--report-swatch-ink", reportPalette.ink || REPORT_PALETTE_DEFAULT.ink);
+    }
+    function applyReportPaletteFromSliders() {
+      const h = Number(document.getElementById("rpHSlide").value) || 0;
+      const s = Number(document.getElementById("rpSSlide").value) || 0;
+      const v = Number(document.getElementById("rpVSlide").value) || 0;
+      reportPalette[reportPaletteTarget] = hsvToHexReport(h, s, v);
+      persistReportPalette();
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
+      set("rpHVal", h); set("rpSVal", s); set("rpVVal", v);
+      const hex = document.getElementById("rpHexVal");
+      if (hex) hex.value = reportPalette[reportPaletteTarget] || "";
+      const map = { bg: "reportSwatchBg", ink: "reportSwatchInk", small: "reportSwatchSmall", accent: "reportSwatchAccent", line: "reportSwatchLine" };
+      Object.keys(map).forEach((k) => {
+        const el = document.getElementById(map[k]);
+        if (el) el.style.background = reportPalette[k] || REPORT_PALETTE_DEFAULT[k];
+      });
+      paintReportPaletteTracks();
+      paintReportColorBtn();
+      paintSavedPaletteRow("reportPaletteSaved", "readingLogReportSavedPalettes", reportPalette, "bg", "ink", (saved) => {
+        reportPalette = Object.assign({}, REPORT_PALETTE_DEFAULT, saved);
+        persistReportPalette();
+        paintReportPaletteUi();
+        if (viewMode === "report") renderReport();
+      });
+      if (viewMode === "report") renderReport();
+    }
+    function openReportPaletteMenu(anchor) {
+      const menu = document.getElementById("reportPaletteMenu");
+      if (!menu) return;
+      menu.classList.add("open");
+      paintReportPaletteUi();
+      if (typeof placeMenu === "function") placeMenu(menu, anchor || null, 320, 320, true);
+    }
+    function closeReportPaletteMenu() {
+      const menu = document.getElementById("reportPaletteMenu");
+      if (menu) menu.classList.remove("open");
+    }
+    function bindPadPair(ids, state, persist, rerender) {
+      const applyLink = (axis, value) => {
+        if (axis === "lr" && state.linkLR) { state.l = value; state.r = value; }
+        if (axis === "tb" && state.linkTB) { state.t = value; state.b = value; }
+      };
+      [["L", "l", "lr"], ["R", "r", "lr"], ["T", "t", "tb"], ["B", "b", "tb"]].forEach(([suf, key, axis]) => {
+        const el = document.getElementById(ids + suf);
+        if (!el) return;
+        el.addEventListener("input", () => {
+          const n = Math.max(0, Math.min(50, Math.round(Number(el.value) || 0)));
+          state[key] = n;
+          applyLink(axis, n);
+          persist();
+          rerender();
+        });
+      });
+      const lr = document.getElementById(ids + "LinkLR");
+      const tb = document.getElementById(ids + "LinkTB");
+      if (lr) lr.onclick = () => {
+        state.linkLR = !state.linkLR;
+        lr.classList.toggle("on", state.linkLR);
+        persist();
+      };
+      if (tb) tb.onclick = () => {
+        state.linkTB = !state.linkTB;
+        tb.classList.toggle("on", state.linkTB);
+        persist();
+      };
+      [["L", "l", "lr"], ["R", "r", "lr"], ["T", "t", "tb"], ["B", "b", "tb"]].forEach(([suf, key, axis]) => {
+        const pct = document.getElementById(ids + suf + "Pct");
+        if (!pct) return;
+        pct.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          pct.focus();
+        });
+        pct.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") { e.preventDefault(); pct.blur(); }
+        });
+        pct.addEventListener("blur", () => {
+          const n = Math.max(0, Math.min(50, Math.round(Number(String(pct.textContent || "").replace("%", "")) || 0)));
+          state[key] = n;
+          if (axis === "lr" && state.linkLR) { state.l = n; state.r = n; }
+          if (axis === "tb" && state.linkTB) { state.t = n; state.b = n; }
+          persist();
+          rerender();
+        });
+      });
     }
     function bindReportTools() {
       restoreReportSizeInputs();
@@ -19853,24 +21625,27 @@
       const next = document.getElementById("reportNext");
       if (prev) prev.onclick = () => { shiftReportMonth(-1).catch((e) => showErr(e.message)); };
       if (next) next.onclick = () => { shiftReportMonth(1).catch((e) => showErr(e.message)); };
-      const scrollBtn = document.getElementById("reportScrollBtn");
-      if (scrollBtn) scrollBtn.onclick = () => {
-        reportScrollOn = !reportScrollOn;
-        persistReportFlag("readingLogReportScroll", reportScrollOn);
-        renderReport();
-      };
-      const countBtn = document.getElementById("reportCountBtn");
-      if (countBtn) countBtn.onclick = () => {
-        reportCountOn = !reportCountOn;
-        persistReportFlag("readingLogReportCountOn", reportCountOn);
-        reportPageIndex = 0;
-        renderReport();
-      };
       const countInp = document.getElementById("reportCount");
       if (countInp) countInp.onchange = () => {
-        reportBooksPer = Math.max(1, Math.min(12, Math.round(Number(countInp.value) || 4)));
+        if (reportScrollOn) {
+          countInp.value = String(reportBooksPer);
+          return;
+        }
+        reportBooksPer = Math.max(1, Math.min(24, Math.round(Number(countInp.value) || 4)));
         persistReportBooksPer();
         reportPageIndex = 0;
+        renderReport();
+      };
+      const scaleInp = document.getElementById("reportTitleScale");
+      if (scaleInp) scaleInp.onchange = () => {
+        reportTitleScale = Math.max(40, Math.min(200, Math.round(Number(scaleInp.value) || 100)));
+        persistReportTitleScale();
+        renderReport();
+      };
+      const gapInp = document.getElementById("reportTitleGap");
+      if (gapInp) gapInp.onchange = () => {
+        reportTitleGap = Math.max(0, Math.min(200, Math.round(Number(gapInp.value) || 0)));
+        persistReportTitleGap();
         renderReport();
       };
       ["reportMag", "reportW", "reportH"].forEach((id) => {
@@ -19895,18 +21670,812 @@
         paintReportThumbs();
         layoutReportScale();
       };
+      const scrollBtn = document.getElementById("reportScrollBtn");
+      if (scrollBtn) scrollBtn.onclick = () => {
+        persistReportModeSettings();
+        reportScrollOn = !reportScrollOn;
+        persistReportFlag("readingLogReportScroll", reportScrollOn);
+        loadReportModeSettings();
+        reportPageIndex = 0;
+        renderReport();
+      };
       const saveBtn = document.getElementById("reportSaveBtn");
       if (saveBtn) saveBtn.onclick = () => { saveReportImage().catch((e) => showErr(e.message)); };
+      const fontEl = document.getElementById("reportFont");
+      if (fontEl) {
+        fontEl.addEventListener("focus", () => { if (typeof loadSystemFontsList === "function") loadSystemFontsList(); });
+        fontEl.onchange = () => {
+          reportFont = String(fontEl.value || "").trim() || "喜鹊聚珍体简体版";
+          persistReportFont();
+          ensureReportFont().then(() => renderReport());
+        };
+      }
+      const palBtn = document.getElementById("reportPaletteBtn");
+      if (palBtn) palBtn.onclick = (ev) => {
+        const menu = document.getElementById("reportPaletteMenu");
+        if (menu && menu.classList.contains("open")) closeReportPaletteMenu();
+        else openReportPaletteMenu(ev.currentTarget);
+      };
+      bindPadPair("reportPad", reportPad, persistReportPad, () => { if (viewMode === "report") renderReport(); });
+      ["reportMatteOpacity", "coverwallMatteOpacity"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", () => savePreviewMatteOpacity(el.value));
+        el.addEventListener("change", () => savePreviewMatteOpacity(el.value));
+      });
+      const row = document.getElementById("reportSwatchRow");
+      if (row) row.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-report-color]");
+        if (!btn) return;
+        reportPaletteTarget = btn.getAttribute("data-report-color") || "bg";
+        paintReportPaletteUi();
+      });
+      ["rpHSlide", "rpSSlide", "rpVSlide"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", () => {
+          document.getElementById("rpHVal").value = document.getElementById("rpHSlide").value;
+          document.getElementById("rpSVal").value = document.getElementById("rpSSlide").value;
+          document.getElementById("rpVVal").value = document.getElementById("rpVSlide").value;
+          applyReportPaletteFromSliders();
+        });
+      });
+      [["rpHVal", "rpHSlide"], ["rpSVal", "rpSSlide"], ["rpVVal", "rpVSlide"]].forEach((pair) => {
+        const el = document.getElementById(pair[0]);
+        if (!el) return;
+        const applyNum = () => {
+          document.getElementById(pair[1]).value = el.value;
+          applyReportPaletteFromSliders();
+        };
+        el.addEventListener("input", applyNum);
+        el.addEventListener("change", applyNum);
+      });
+      const hex = document.getElementById("rpHexVal");
+      if (hex) hex.addEventListener("change", () => {
+        const v = cssColor(hex.value);
+        if (!/^#[0-9a-fA-F]{6}$/.test(v)) return;
+        reportPalette[reportPaletteTarget] = v;
+        persistReportPalette();
+        paintReportPaletteUi();
+        if (viewMode === "report") renderReport();
+      });
+      const reset = document.getElementById("reportPaletteReset");
+      if (reset) reset.onclick = () => {
+        reportPalette = Object.assign({}, REPORT_PALETTE_DEFAULT);
+        persistReportPalette();
+        paintReportPaletteUi();
+        if (viewMode === "report") renderReport();
+      };
+      const savePal = document.getElementById("reportPaletteSave");
+      if (savePal) savePal.onclick = () => {
+        saveCurrentPalette("readingLogReportSavedPalettes", reportPalette);
+        paintReportPaletteUi();
+      };
+      paintReportColorBtn();
+      document.addEventListener("mousedown", (ev) => {
+        const menu = document.getElementById("reportPaletteMenu");
+        if (!menu || !menu.classList.contains("open")) return;
+        if (menu.contains(ev.target)) return;
+        if (ev.target.closest && ev.target.closest("#reportPaletteBtn")) return;
+        closeReportPaletteMenu();
+      });
       window.addEventListener("resize", () => {
         if (viewMode === "report") layoutReportScale();
+        if (viewMode === "coverwall") layoutCoverwallScale();
       });
     }
     bindReportTools();
+
+    function coverwallRange() {
+      if (coverwallRangeKind === "custom" && coverwallFrom && coverwallTo) {
+        return { from: coverwallFrom, to: coverwallTo };
+      }
+      return { from: coverwallYear + "-01-01", to: coverwallYear + "-12-31" };
+    }
+    function coverwallMonths() {
+      const range = coverwallRange();
+      const start = range.from.slice(0, 7);
+      const end = range.to.slice(0, 7);
+      const out = [];
+      let y = Number(range.from.slice(0, 4));
+      let m = Number(range.from.slice(5, 7));
+      for (let i = 0; i < 24; i++) {
+        const key = y + "-" + pad(m);
+        if (key > end) break;
+        if (key >= start) out.push({ year: y, month: m });
+        m += 1;
+        if (m > 12) { m = 1; y += 1; }
+      }
+      return out.length ? out : [{ year: coverwallYear, month: 1 }];
+    }
+    function coverwallPlaceIso(book) {
+      if (bookIsFinished(book)) return String((book && book.finishDate) || "").slice(0, 10);
+      return String((book && book.firstDay) || "").slice(0, 10);
+    }
+    function coverwallFilterBooks(opts) {
+      const ignoreStatus = !!(opts && opts.ignoreStatus);
+      const range = coverwallRange();
+      return ((bookData && bookData.books) || []).filter((book) => {
+        const iso = coverwallPlaceIso(book);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return false;
+        if (iso < range.from || iso > range.to) return false;
+        if (!ignoreStatus && !statusFilterAllows(book, coverwallStatusFilter)) return false;
+        return true;
+      });
+    }
+    function booksForCoverwallMonth(year, month) {
+      const key = year + "-" + pad(month);
+      let list = coverwallFilterBooks().filter((book) => coverwallPlaceIso(book).slice(0, 7) === key);
+      list.sort((a, b) => {
+        const da = coverwallPlaceIso(a);
+        const db = coverwallPlaceIso(b);
+        if (da !== db) return da < db ? -1 : 1;
+        return String(a.title || "").localeCompare(String(b.title || ""), "zh");
+      });
+      if (coverwallMaxBooks > 0) list = list.slice(0, coverwallMaxBooks);
+      return list;
+    }
+    function hoursLabel(minutes) {
+      const h = (Math.max(0, Number(minutes) || 0) / 60);
+      return (Math.round(h * 10) / 10).toFixed(1);
+    }
+    function paintCoverwallChrome() {
+      const yearNav = document.getElementById("coverwallYearNav");
+      const custom = document.getElementById("coverwallCustomDates");
+      const isCustom = coverwallRangeKind === "custom";
+      if (yearNav) yearNav.hidden = isCustom;
+      if (custom) custom.hidden = !isCustom;
+      document.querySelectorAll("#coverwallRangePick button").forEach((btn) => {
+        const on = btn.getAttribute("data-cw-range") === coverwallRangeKind;
+        btn.classList.toggle("on", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      document.querySelectorAll("#coverwallChartPick button").forEach((btn) => {
+        const on = btn.getAttribute("data-cw-chart") === coverwallChart;
+        btn.classList.toggle("on", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const label = document.getElementById("coverwallYearLabel");
+      if (label) label.textContent = coverwallYear + "年";
+      const zoomEl = document.getElementById("coverwallViewZoom");
+      if (zoomEl) zoomEl.value = String(coverwallZoomPct);
+      const fromEl = document.getElementById("coverwallFrom");
+      const toEl = document.getElementById("coverwallTo");
+      if (fromEl && coverwallFrom) fromEl.value = coverwallFrom;
+      if (toEl && coverwallTo) toEl.value = coverwallTo;
+      paintCoverwallColorBtn();
+      paintCoverwallPadChrome();
+    }
+    function paintCoverwallPadChrome() {
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val + "%"; };
+      set("coverwallPadL", coverwallPad.l); set("coverwallPadR", coverwallPad.r);
+      set("coverwallPadT", coverwallPad.t); set("coverwallPadB", coverwallPad.b);
+      setTxt("coverwallPadLPct", coverwallPad.l); setTxt("coverwallPadRPct", coverwallPad.r);
+      setTxt("coverwallPadTPct", coverwallPad.t); setTxt("coverwallPadBPct", coverwallPad.b);
+    }
+    function paintCoverwallMode() {
+      paintCoverwallChrome();
+      if (viewMode === "coverwall") syncMatteSliders();
+    }
+    function coverwallTitleText() {
+      const y = String(coverwallRangeKind === "custom" ? (coverwallFrom || "").slice(0, 4) || coverwallYear : coverwallYear);
+      return String(coverwallTitle || "").replace(/<\*年>/g, y);
+    }
+    function coverwallDateUtc(dateStr) {
+      const p = String(dateStr || "").split("-");
+      return Date.UTC(Number(p[0]) || 0, (Number(p[1]) || 1) - 1, Number(p[2]) || 1);
+    }
+    function coverwallDaysApart(a, b) {
+      return Math.round(Math.abs(coverwallDateUtc(b) - coverwallDateUtc(a)) / 86400000);
+    }
+    function coverwallNextMonthFirst(dateStr) {
+      const p = String(dateStr || "").split("-");
+      let y = Number(p[0]) || 0;
+      let m = (Number(p[1]) || 1) + 1;
+      if (m > 12) { m = 1; y += 1; }
+      return y + "-" + pad(m) + "-01";
+    }
+    function coverwallTitleHtml() {
+      return escapeHtml(coverwallTitleText()).replace(/\n/g, "<br>");
+    }
+    function coverwallEditableText(el) {
+      if (!el) return "";
+      let out = "";
+      const walk = (node, isRoot) => {
+        if (!node) return;
+        if (node.nodeType === 3) {
+          out += String(node.nodeValue || "").replace(/\u00a0/g, " ");
+          return;
+        }
+        if (node.nodeType !== 1) return;
+        const tag = String(node.tagName || "").toUpperCase();
+        if (tag === "BR") {
+          out += "\n";
+          return;
+        }
+        const block = !isRoot && (tag === "DIV" || tag === "P" || tag === "LI");
+        if (block && out && !out.endsWith("\n")) out += "\n";
+        Array.from(node.childNodes || []).forEach((child) => walk(child, false));
+      };
+      walk(el, true);
+      return out.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    }
+    function layoutCoverwallScale() {
+      const poster = document.querySelector("#coverwallStage .coverwall-poster");
+      const size = coverwallSize();
+      const h = poster ? Math.max(size.h, poster.scrollHeight || size.h) : size.h;
+      layoutPosterScale("coverwallView", ".coverwall-poster", "#coverwallStage .coverwall-slot", { w: size.w, h: h }, coverwallZoomPct);
+    }
+    function coverwallRowNeeded(row) {
+      const bar = row.querySelector(".cw-month-bar") || row;
+      const meta = bar.querySelector(".cw-month-meta");
+      const covers = bar.querySelector(".cw-covers");
+      const gap = parseFloat(getComputedStyle(bar).columnGap || getComputedStyle(bar).gap) || 14.4;
+      let needed = (meta ? Math.max(meta.scrollWidth, meta.offsetWidth) : 0) + gap + (covers ? Math.max(covers.scrollWidth, covers.offsetWidth) : 0);
+      const last = covers && covers.querySelector("img:last-child");
+      const barBox = bar.getBoundingClientRect();
+      const scaleX = bar.offsetWidth ? (barBox.width / bar.offsetWidth) : 1;
+      if (last && scaleX) needed = Math.max(needed, (last.getBoundingClientRect().right - barBox.left) / scaleX);
+      else if (meta && scaleX) needed = Math.max(needed, (meta.getBoundingClientRect().right - barBox.left) / scaleX);
+      return needed;
+    }
+    function fitCoverwallRows() {
+      const stage = document.getElementById("coverwallStage");
+      if (!stage) return;
+      const inner = stage.querySelector(".coverwall-inner");
+      if (inner) inner.style.setProperty("--cw-cover-h", "88px");
+      const rows = Array.from(stage.querySelectorAll(".cw-month"));
+      rows.forEach((row) => {
+        row.style.zoom = "";
+        row.style.width = "100%";
+        row.style.marginLeft = "0";
+        row.style.marginRight = "auto";
+        const bar = row.querySelector(".cw-month-bar");
+        if (bar) {
+          bar.style.zoom = "";
+          bar.style.width = "";
+        }
+      });
+      if (!rows.length) return;
+      const avail = Math.max(40, rows[0].clientWidth - 20);
+      let maxBooks = -1;
+      let maxNeeded = 0;
+      rows.forEach((row) => {
+        const n = row.querySelectorAll(".cw-covers img").length;
+        const needed = coverwallRowNeeded(row);
+        if (n > maxBooks || (n === maxBooks && needed > maxNeeded)) {
+          maxBooks = n;
+          maxNeeded = needed;
+        }
+      });
+      if (!(avail > 40) || !(maxNeeded > 0)) return;
+      const scale = avail / maxNeeded;
+      rows.forEach((row) => {
+        const bar = row.querySelector(".cw-month-bar");
+        if (!bar) return;
+        const needed = Math.max(1, coverwallRowNeeded(row));
+        bar.style.width = needed + "px";
+        bar.style.zoom = String(scale);
+      });
+      layoutCoverwallChart();
+    }
+    function layoutCoverwallChart() {
+      const stage = document.getElementById("coverwallStage");
+      if (!stage) return;
+      const inner = stage.querySelector(".coverwall-inner");
+      const chart = stage.querySelector(".cw-chart");
+      if (!inner || !chart) return;
+      const rows = Array.from(stage.querySelectorAll(".cw-month"));
+      let best = null;
+      let maxBooks = -1;
+      let maxNeeded = 0;
+      rows.forEach((row) => {
+        const n = row.querySelectorAll(".cw-covers img").length;
+        const needed = coverwallRowNeeded(row);
+        if (n > maxBooks || (n === maxBooks && needed > maxNeeded)) {
+          maxBooks = n;
+          maxNeeded = needed;
+          best = row;
+        }
+      });
+      const bar = best && best.querySelector(".cw-month-bar");
+      if (!bar) return;
+      const innerBox = inner.getBoundingClientRect();
+      const scale = inner.offsetWidth ? (innerBox.width / inner.offsetWidth) : 1;
+      const barBox = bar.getBoundingClientRect();
+      const padL = parseFloat(getComputedStyle(inner).paddingLeft) || 0;
+      const padR = parseFloat(getComputedStyle(inner).paddingRight) || 0;
+      const contentW = inner.offsetWidth - padL - padR;
+      const left = (barBox.left - innerBox.left) / scale - padL;
+      const right = contentW - ((barBox.right - innerBox.left) / scale - padL);
+      chart.style.boxSizing = "border-box";
+      chart.style.marginLeft = "0px";
+      chart.style.marginRight = "0px";
+      chart.style.width = "100%";
+      chart.style.paddingLeft = Math.max(0, left) + "px";
+      chart.style.paddingRight = Math.max(0, right) + "px";
+      chart.style.paddingBottom = chart.classList.contains("is-day") ? "24.5px" : "29px";
+      chart.style.justifyContent = "space-between";
+      chart.style.gap = "0px";
+      const cols = chart.querySelectorAll(".cw-chart-col").length;
+      const chartPadL = parseFloat(getComputedStyle(chart).paddingLeft) || 0;
+      const chartPadR = parseFloat(getComputedStyle(chart).paddingRight) || 0;
+      const chartW = chart.clientWidth - chartPadL - chartPadR;
+      if (!(cols > 0) || !(chartW > 0)) return;
+      const unit = chartW / Math.max(1, cols * 2 - 1);
+      if (chart.classList.contains("is-day")) inner.style.setProperty("--cw-day-bar-w", Math.max(1, unit) + "px");
+      else inner.style.setProperty("--cw-bar-w", Math.max(8, unit) + "px");
+    }
+    function paintCoverwallColorBtn() {
+      const btn = document.getElementById("coverwallPaletteBtn");
+      if (!btn) return;
+      btn.style.setProperty("--swatch-bg", coverwallPalette.bg || COVERWALL_PALETTE_DEFAULT.bg);
+      btn.style.setProperty("--swatch-ink", coverwallPalette.ink || COVERWALL_PALETTE_DEFAULT.ink);
+    }
+    function paintCoverwallPaletteTracks() {
+      const hEl = document.getElementById("cwHSlide");
+      const sEl = document.getElementById("cwSSlide");
+      const vEl = document.getElementById("cwVSlide");
+      if (!hEl || !sEl || !vEl) return;
+      const h = Number(hEl.value);
+      const s = Number(sEl.value);
+      const hueHex = hsbToHex(h, 100, 100);
+      const brightHex = hsbToHex(h, s, 100);
+      const hTrack = document.getElementById("cwHTrack");
+      const sTrack = document.getElementById("cwSTrack");
+      const bTrack = document.getElementById("cwBTrack");
+      if (hTrack) hTrack.style.backgroundImage = "linear-gradient(to right, #ff0000, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000)";
+      if (sTrack) sTrack.style.backgroundImage = "linear-gradient(to right, #808080, " + hueHex + ")";
+      if (bTrack) bTrack.style.backgroundImage = "linear-gradient(to right, #000000, " + brightHex + ")";
+      const hKnob = document.getElementById("cwHKnob");
+      const sKnob = document.getElementById("cwSKnob");
+      const bKnob = document.getElementById("cwBKnob");
+      if (hKnob) hKnob.style.left = rangeKnobPct(hEl) + "%";
+      if (sKnob) sKnob.style.left = rangeKnobPct(sEl) + "%";
+      if (bKnob) bKnob.style.left = rangeKnobPct(vEl) + "%";
+    }
+    function paintCoverwallPaletteUi() {
+      const map = { bg: "cwSwatchBg", ink: "cwSwatchInk", small: "cwSwatchSmall", accent: "cwSwatchAccent", line: "cwSwatchLine", max: "cwSwatchMax" };
+      Object.keys(map).forEach((k) => {
+        const el = document.getElementById(map[k]);
+        if (el) el.style.background = coverwallPalette[k] || COVERWALL_PALETTE_DEFAULT[k];
+      });
+      document.querySelectorAll("#coverwallSwatchRow [data-cw-color]").forEach((btn) => {
+        btn.classList.toggle("on", btn.getAttribute("data-cw-color") === coverwallPaletteTarget);
+      });
+      const hsv = hexToHsvReport(coverwallPalette[coverwallPaletteTarget] || COVERWALL_PALETTE_DEFAULT.bg);
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
+      set("cwHSlide", hsv.h); set("cwHVal", hsv.h);
+      set("cwSSlide", hsv.s); set("cwSVal", hsv.s);
+      set("cwVSlide", hsv.v); set("cwVVal", hsv.v);
+      const hex = document.getElementById("cwHexVal");
+      if (hex) hex.value = coverwallPalette[coverwallPaletteTarget] || "";
+      paintCoverwallPaletteTracks();
+      paintCoverwallColorBtn();
+      paintSavedPaletteRow("coverwallPaletteSaved", "readingLogCoverwallSavedPalettes", coverwallPalette, "bg", "ink", (saved) => {
+        coverwallPalette = Object.assign({}, COVERWALL_PALETTE_DEFAULT, saved);
+        persistCoverwallPalette();
+        paintCoverwallPaletteUi();
+        if (viewMode === "coverwall") renderCoverwall();
+      });
+    }
+    function applyCoverwallPaletteFromSliders() {
+      const h = Number(document.getElementById("cwHSlide").value) || 0;
+      const s = Number(document.getElementById("cwSSlide").value) || 0;
+      const v = Number(document.getElementById("cwVSlide").value) || 0;
+      coverwallPalette[coverwallPaletteTarget] = hsvToHexReport(h, s, v);
+      persistCoverwallPalette();
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
+      set("cwHVal", h); set("cwSVal", s); set("cwVVal", v);
+      const hex = document.getElementById("cwHexVal");
+      if (hex) hex.value = coverwallPalette[coverwallPaletteTarget] || "";
+      const map = { bg: "cwSwatchBg", ink: "cwSwatchInk", small: "cwSwatchSmall", accent: "cwSwatchAccent", line: "cwSwatchLine", max: "cwSwatchMax" };
+      Object.keys(map).forEach((k) => {
+        const el = document.getElementById(map[k]);
+        if (el) el.style.background = coverwallPalette[k] || COVERWALL_PALETTE_DEFAULT[k];
+      });
+      paintCoverwallPaletteTracks();
+      paintCoverwallColorBtn();
+      paintSavedPaletteRow("coverwallPaletteSaved", "readingLogCoverwallSavedPalettes", coverwallPalette, "bg", "ink", (saved) => {
+        coverwallPalette = Object.assign({}, COVERWALL_PALETTE_DEFAULT, saved);
+        persistCoverwallPalette();
+        paintCoverwallPaletteUi();
+        if (viewMode === "coverwall") renderCoverwall();
+      });
+      if (viewMode === "coverwall") renderCoverwall();
+    }
+    function openCoverwallPaletteMenu(anchor) {
+      const menu = document.getElementById("coverwallPaletteMenu");
+      if (!menu) return;
+      menu.classList.add("open");
+      paintCoverwallPaletteUi();
+      if (typeof placeMenu === "function") placeMenu(menu, anchor || null, 320, 320, true);
+    }
+    function closeCoverwallPaletteMenu() {
+      const menu = document.getElementById("coverwallPaletteMenu");
+      if (menu) menu.classList.remove("open");
+    }
+    function bindCoverwallPaletteUi() {
+      const palBtn = document.getElementById("coverwallPaletteBtn");
+      if (palBtn) palBtn.onclick = (ev) => {
+        const menu = document.getElementById("coverwallPaletteMenu");
+        if (menu && menu.classList.contains("open")) closeCoverwallPaletteMenu();
+        else openCoverwallPaletteMenu(ev.currentTarget);
+      };
+      const row = document.getElementById("coverwallSwatchRow");
+      if (row) row.addEventListener("click", (ev) => {
+        const btn = ev.target.closest("[data-cw-color]");
+        if (!btn) return;
+        coverwallPaletteTarget = btn.getAttribute("data-cw-color") || "bg";
+        paintCoverwallPaletteUi();
+      });
+      ["cwHSlide", "cwSSlide", "cwVSlide"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("input", () => {
+          document.getElementById("cwHVal").value = document.getElementById("cwHSlide").value;
+          document.getElementById("cwSVal").value = document.getElementById("cwSSlide").value;
+          document.getElementById("cwVVal").value = document.getElementById("cwVSlide").value;
+          applyCoverwallPaletteFromSliders();
+        });
+      });
+      [["cwHVal", "cwHSlide"], ["cwSVal", "cwSSlide"], ["cwVVal", "cwVSlide"]].forEach((pair) => {
+        const el = document.getElementById(pair[0]);
+        if (!el) return;
+        const applyNum = () => {
+          document.getElementById(pair[1]).value = el.value;
+          applyCoverwallPaletteFromSliders();
+        };
+        el.addEventListener("input", applyNum);
+        el.addEventListener("change", applyNum);
+      });
+      const hex = document.getElementById("cwHexVal");
+      if (hex) hex.addEventListener("change", () => {
+        const v = cssColor(hex.value);
+        if (!/^#[0-9a-fA-F]{6}$/.test(v)) return;
+        coverwallPalette[coverwallPaletteTarget] = v;
+        persistCoverwallPalette();
+        paintCoverwallPaletteUi();
+        if (viewMode === "coverwall") renderCoverwall();
+      });
+      const reset = document.getElementById("coverwallPaletteReset");
+      if (reset) reset.onclick = () => {
+        coverwallPalette = Object.assign({}, COVERWALL_PALETTE_DEFAULT);
+        persistCoverwallPalette();
+        paintCoverwallPaletteUi();
+        if (viewMode === "coverwall") renderCoverwall();
+      };
+      const savePal = document.getElementById("coverwallPaletteSave");
+      if (savePal) savePal.onclick = () => {
+        saveCurrentPalette("readingLogCoverwallSavedPalettes", coverwallPalette);
+        paintCoverwallPaletteUi();
+      };
+      document.addEventListener("mousedown", (ev) => {
+        const menu = document.getElementById("coverwallPaletteMenu");
+        if (!menu || !menu.classList.contains("open")) return;
+        if (menu.contains(ev.target)) return;
+        if (ev.target.closest && ev.target.closest("#coverwallPaletteBtn")) return;
+        closeCoverwallPaletteMenu();
+      });
+      paintCoverwallColorBtn();
+    }
+    function renderCoverwall() {
+      const stage = document.getElementById("coverwallStage");
+      if (!stage || !coverwallPayload) return;
+      paintCoverwallChrome();
+      const size = coverwallSize();
+      const range = coverwallRange();
+      const months = coverwallPayload.months || [];
+      const days = ((coverwallPayload.range && coverwallPayload.range.days) || []).filter((d) => d && d.date >= range.from && d.date <= range.to).slice().sort((a, b) => String(a.date).localeCompare(String(b.date)));
+      const readDays = days.filter((d) => Number(d.seconds) > 0).length;
+      const spanDays = Math.max(1, days.length);
+      const rate = Math.round(readDays / spanDays * 1000) / 10;
+      const totalMinutes = Number(coverwallPayload.range && coverwallPayload.range.totalMinutes) || 0;
+      const avgHours = readDays ? (totalMinutes / 60 / readDays) : 0;
+      const finished = ((bookData && bookData.books) || []).filter((b) => bookIsFinished(b) && String(b.finishDate || "") >= range.from && String(b.finishDate || "") <= range.to).length;
+      const unfinished = ((coverwallPayload.range && coverwallPayload.range.records) || []).filter((rec) => {
+        const book = bookByIdSafe(rec.id) || rec;
+        return !bookIsFinished(book);
+      }).length;
+      const wordsWan = statsWordsWanLabel(coverwallPayload.range && coverwallPayload.range.totalWords);
+      const monthMax = Math.max(1, ...months.map((m) => Number(m.payload && m.payload.totalMinutes) || 0));
+      const dayMax = Math.max(1, ...days.map((d) => Number(d.seconds) || 0));
+      const padL = Math.round(size.w * (Number(coverwallPad.l) || 0) / 100);
+      const padR = Math.round(size.w * (Number(coverwallPad.r) || 0) / 100);
+      const layoutH = size.h;
+      const padT = Math.round(layoutH * (Number(coverwallPad.t) || 0) / 100);
+      const padB = Math.round(layoutH * (Number(coverwallPad.b) || 0) / 100);
+      const gap = Math.max(10, Math.round(22 * (layoutH / 1484)));
+      const rowGap = Math.max(8, Math.round(16 * (layoutH / 1484)));
+      const headGap = Math.max(24, Math.round((size.w - 1020) * 0.35 + 48));
+      const innerW = Math.max(80, size.w - padL - padR);
+      const monthCount = Math.max(1, months.length);
+      const barW = Math.max(8, Math.floor(innerW / Math.max(1, monthCount * 2 - 1)));
+      const dayBarW = Math.max(1, Math.floor(innerW / Math.max(1, days.length * 2 - 1)));
+      let chartHtml = "";
+      if (coverwallChart === "month") {
+        chartHtml = '<div class="cw-chart">' + months.map((m) => {
+          const mins = Number(m.payload && m.payload.totalMinutes) || 0;
+          const h = Math.max(2, Math.round(78 * mins / monthMax));
+          return '<div class="cw-chart-col"><div class="cw-chart-val">' + hoursLabel(mins) + '</div><div class="cw-chart-bar' + (mins === monthMax && mins > 0 ? " is-max" : "") + '" style="height:' + h + 'px"></div><div class="cw-chart-lab">' + m.month + '月</div></div>';
+        }).join("") + "</div>";
+      } else if (coverwallChart === "day") {
+        chartHtml = '<div class="cw-chart is-day">' + days.map((d, i) => {
+          const sec = Number(d.seconds) || 0;
+          const h = Math.max(sec ? 2 : 0, Math.round(64 * sec / dayMax));
+          const date = String(d.date || "");
+          const parts = date.split("-");
+          const monthNum = Number(parts[1]) || 0;
+          const dayNum = Number(parts[2]) || 0;
+          const monthFirst = (parts[0] || "") + "-" + pad(monthNum) + "-01";
+          let showLab = dayNum === 1;
+          if (i === 0 && dayNum !== 1 && coverwallDaysApart(date, coverwallNextMonthFirst(date)) >= 10) showLab = true;
+          if (i === days.length - 1 && dayNum !== 1 && coverwallDaysApart(date, monthFirst) >= 10) showLab = true;
+          const lab = showLab ? ('<div class="cw-chart-lab">' + monthNum + "-" + dayNum + "</div>") : "";
+          return '<div class="cw-chart-col"><div class="cw-chart-bar' + (sec === dayMax && sec > 0 ? " is-max" : "") + '" style="height:' + h + 'px"></div>' + lab + "</div>";
+        }).join("") + "</div>";
+      }
+      const monthRows = months.map((m) => {
+        const books = booksForCoverwallMonth(m.year, m.month);
+        const covers = books.map((book) => {
+          const src = coverSrc(book.cover);
+          return src ? '<img alt="" src="' + escapeHtml(src) + '">' : "";
+        }).join("");
+        return { month: m.month, year: m.year, count: books.length, html: (
+          '<div class="cw-month" data-month="' + m.month + '">' +
+            '<div class="cw-month-bar">' +
+            '<div class="cw-month-meta"><div class="cw-month-head"><span class="cw-month-num">' + pad(m.month) + '</span>' +
+            '<span class="cw-month-en">' + COVERWALL_MONTHS_EN[m.month - 1] + '</span></div>' +
+            '<div class="cw-month-dur">' + escapeHtml(reportDurationLabel(m.payload && m.payload.totalMinutes)) + '</div></div>' +
+            '<div class="cw-covers">' + covers + "</div></div></div>"
+        ) };
+      });
+      let maxCount = 0;
+      monthRows.forEach((row) => { if (row.count > maxCount) maxCount = row.count; });
+      const customClass = coverwallRangeKind === "custom" ? " is-custom" : "";
+      stage.innerHTML = '<div class="coverwall-slot"><article class="coverwall-poster" style="width:' + size.w + "px;height:" + size.h + "px;min-height:" + size.h + 'px">' +
+        '<div class="coverwall-inner' + customClass + '" style="--cw-pad-l:' + padL + "px;--cw-pad-r:" + padR + "px;--cw-pad-t:" + padT + "px;--cw-pad-b:" + padB + "px;--cw-gap:" + gap + "px;--cw-row-gap:" + rowGap + "px;--cw-head-gap:" + headGap + "px;--cw-cover-h:88px;--cw-bar-w:" + barW + "px;--cw-day-bar-w:" + dayBarW + "px;--cw-bg:" + (coverwallPalette.bg || COVERWALL_PALETTE_DEFAULT.bg) + ";--cw-ink:" + (coverwallPalette.ink || COVERWALL_PALETTE_DEFAULT.ink) + ";--cw-ink-50:" + hexToRgba(coverwallPalette.ink || COVERWALL_PALETTE_DEFAULT.ink, 0.5) + ";--cw-small:" + (coverwallPalette.small || COVERWALL_PALETTE_DEFAULT.small) + ";--cw-accent:" + (coverwallPalette.accent || COVERWALL_PALETTE_DEFAULT.accent) + ";--cw-line:" + (coverwallPalette.line || COVERWALL_PALETTE_DEFAULT.line) + ";--cw-max:" + (coverwallPalette.max || COVERWALL_PALETTE_DEFAULT.max) + ";--cw-font:" + (coverwallFont ? '"' + coverwallFont.replace(/"/g, "") + '", ' : "") + '"XiquejuzhentiJT", serif">' +
+        '<div class="cw-head"><div><div class="cw-title" id="coverwallTitleEdit" contenteditable="true" spellcheck="false">' + coverwallTitleHtml() + '</div><div class="cw-kicker">' + (String(coverwallRangeKind === "custom" ? ((coverwallFrom || "").slice(0, 4) || coverwallYear) : coverwallYear) + " 书历年报") + "</div></div>" +
+        '<div class="cw-head-right"><div class="cw-dur-lab">阅读总时长</div><div class="cw-dur">' + hoursLabel(totalMinutes) + "<small>小时</small></div>" +
+        '<div class="cw-range">统计区间' + range.from.replace(/-/g, ".") + "-" + range.to.replace(/-/g, ".") + "，阅读率" + rate + "%</div>" +
+        '<div class="cw-readwall" id="coverwallReadWallEdit" contenteditable="true" spellcheck="false">' + escapeHtml(coverwallReadWall) + "</div></div></div>" +
+        '<div class="cw-stats">' +
+          '<div><div class="cw-stat-n">' + readDays + '</div><div class="cw-stat-l">阅读日</div></div>' +
+          '<div><div class="cw-stat-n is-hot">' + (Math.round(avgHours * 10) / 10).toFixed(1) + '</div><div class="cw-stat-l">日均阅读时长</div></div>' +
+          '<div><div class="cw-stat-n">' + finished + '</div><div class="cw-stat-l">读完</div></div>' +
+          '<div><div class="cw-stat-n is-hot">' + unfinished + '</div><div class="cw-stat-l">未完待续</div></div>' +
+          '<div><div class="cw-stat-n">' + coverwallNotes + '</div><div class="cw-stat-l">划线与想法</div></div>' +
+          '<div><div class="cw-stat-n is-hot">' + wordsWan + '</div><div class="cw-stat-l">阅读字数</div></div>' +
+        "</div>" + chartHtml +
+        '<div class="cw-months">' + monthRows.map((r) => r.html).join("") + "</div>" +
+        "</div></article></div>";
+      const poster = stage.querySelector(".coverwall-poster");
+      if (poster) {
+        poster.style.fontFamily = (coverwallFont ? '"' + coverwallFont.replace(/"/g, "") + '", ' : "") + '"XiquejuzhentiJT", serif';
+        poster.style.background = coverwallPalette.bg || COVERWALL_PALETTE_DEFAULT.bg;
+        poster.style.color = coverwallPalette.ink || COVERWALL_PALETTE_DEFAULT.ink;
+      }
+      const rows = Array.from(stage.querySelectorAll(".cw-month"));
+      layoutCoverwallScale();
+      requestAnimationFrame(() => {
+        fitCoverwallRows();
+        layoutCoverwallChart();
+        const focus = stage.querySelector('.cw-month[data-month="' + coverwallFocusMonth + '"]');
+        if (focus && focus.scrollIntoView) focus.scrollIntoView({ block: "nearest" });
+        fitCoverwallPosterHeight();
+        layoutCoverwallScale();
+      });
+      const imgs = Array.from(stage.querySelectorAll(".cw-covers img"));
+      Promise.all(imgs.map((img) => img.complete ? Promise.resolve() : new Promise((resolve) => {
+        img.onload = resolve;
+        img.onerror = resolve;
+      }))).then(() => {
+        if (viewMode !== "coverwall") return;
+        fitCoverwallRows();
+        layoutCoverwallChart();
+        fitCoverwallPosterHeight();
+        layoutCoverwallScale();
+      });
+      const titleEl = document.getElementById("coverwallTitleEdit");
+      if (titleEl) {
+        titleEl.addEventListener("blur", () => {
+          const shown = coverwallEditableText(titleEl);
+          const y = String(coverwallRangeKind === "custom" ? (coverwallFrom || "").slice(0, 4) || coverwallYear : coverwallYear);
+          coverwallTitle = shown.split(y).join("<*年>");
+          persistCoverwallText("readingLogCoverwallTitle", coverwallTitle);
+          renderCoverwall();
+        });
+      }
+      const wallEl = document.getElementById("coverwallReadWallEdit");
+      if (wallEl) {
+        wallEl.addEventListener("blur", () => {
+          coverwallReadWall = wallEl.textContent || "";
+          persistCoverwallText("readingLogCoverwallReadWall", coverwallReadWall);
+        });
+      }
+      paintStatusFilter();
+    }
+    async function loadCoverwall(doSync) {
+      const gen = ++coverwallLoadGen;
+      const status = document.getElementById("status");
+      if (status) status.textContent = "正在读取书墙…";
+      try {
+        bookData = await api("/api/books");
+        if (!coverwallTo) {
+          const today = new Date();
+          coverwallTo = today.getFullYear() + "-" + pad(today.getMonth() + 1) + "-" + pad(today.getDate());
+        }
+        if (!coverwallFrom) coverwallFrom = coverwallYear + "-01-01";
+        const range = coverwallRange();
+        const rangePayload = await api("/api/range?from=" + encodeURIComponent(range.from) + "&to=" + encodeURIComponent(range.to));
+        const monthItems = coverwallMonths();
+        const monthPayloads = await Promise.all(monthItems.map((item) => api("/api/month?year=" + item.year + "&month=" + item.month)));
+        const months = monthItems.map((item, idx) => ({ year: item.year, month: item.month, payload: monthPayloads[idx] }));
+        try {
+          const notes = await api("/api/coverwall/notes");
+          coverwallNotes = Number(notes && notes.notes) || 0;
+        } catch (e) { coverwallNotes = 0; }
+        if (gen !== coverwallLoadGen || viewMode !== "coverwall") return;
+        coverwallPayload = { range: rangePayload, months: months };
+        try {
+          const fam = String(coverwallFont || "").trim();
+          if (fam) {
+            const face = new FontFace(fam, "url(" + JSON.stringify("/api/fonts/file?name=" + encodeURIComponent(fam)) + ")");
+            document.fonts.add(await face.load());
+          }
+        } catch (e) {}
+        renderCoverwall();
+        const syncInfo = await afterSyncStatus(doSync);
+        if (syncInfo && syncInfo.synced) {
+          bookData = await api("/api/books");
+          if (gen === coverwallLoadGen && viewMode === "coverwall") renderCoverwall();
+        }
+        if (status) {
+          try {
+            const st = await api("/api/status");
+            status.textContent = loginLine(st && st.weread);
+          } catch (e2) {
+            status.textContent = "书墙";
+          }
+        }
+        persistLastView();
+      } catch (e) {
+        showErr(e.message || "读取书墙失败");
+        if (status) status.textContent = "读取失败";
+      }
+    }
+    function shiftCoverwallMonth(delta) {
+      if (coverwallRangeKind !== "year") return;
+      const next = coverwallFocusMonth + delta;
+      if (next < 1 || next > 12) return;
+      coverwallFocusMonth = next;
+      month = next;
+      renderCoverwall();
+    }
+    async function saveCoverwallImage() {
+      const btn = document.getElementById("coverwallSaveBtn");
+      const prev = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "保存中"; }
+      try {
+        const size = coverwallSize();
+        const poster = document.querySelector("#coverwallStage .coverwall-poster");
+        await savePosterImage(poster, size, "书历书墙-" + coverwallYear + ".png", coverwallPalette.bg || COVERWALL_PALETTE_DEFAULT.bg);
+      } catch (e) {
+        showErr(e.message || "保存失败");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = prev || "保存"; }
+      }
+    }
+    function bindCoverwallTools() {
+      restoreCoverwallSizeInputs();
+      document.querySelectorAll("#coverwallRangePick button").forEach((btn) => {
+        btn.onclick = () => {
+          persistCoverwallModeSettings();
+          coverwallRangeKind = btn.getAttribute("data-cw-range") === "custom" ? "custom" : "year";
+          persistReportFlag("readingLogCoverwallCustom", coverwallRangeKind === "custom");
+          restoreCoverwallSizeInputs();
+          loadCoverwall(false).catch((e) => showErr(e.message));
+        };
+      });
+      const chartPick = document.getElementById("coverwallChartPick");
+      if (chartPick) {
+        chartPick.onclick = (ev) => {
+          const btn = ev.target.closest("button[data-cw-chart]");
+          if (!btn || !chartPick.contains(btn)) return;
+          const next = btn.getAttribute("data-cw-chart") || "month";
+          coverwallChart = (next === "day" || next === "none") ? next : "month";
+          try { localStorage.setItem("readingLogCoverwallChart", coverwallChart); } catch (e) {}
+          paintCoverwallChrome();
+          renderCoverwall();
+        };
+      }
+      const prevY = document.getElementById("coverwallPrevYear");
+      const nextY = document.getElementById("coverwallNextYear");
+      if (prevY) prevY.onclick = () => {
+        persistCoverwallModeSettings();
+        coverwallYear -= 1;
+        persistCoverwallYear();
+        restoreCoverwallSizeInputs();
+        loadCoverwall(false).catch((e) => showErr(e.message));
+      };
+      if (nextY) nextY.onclick = () => {
+        persistCoverwallModeSettings();
+        coverwallYear += 1;
+        persistCoverwallYear();
+        restoreCoverwallSizeInputs();
+        loadCoverwall(false).catch((e) => showErr(e.message));
+      };
+      ["coverwallFrom", "coverwallTo"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.onchange = () => {
+          coverwallFrom = document.getElementById("coverwallFrom").value;
+          coverwallTo = document.getElementById("coverwallTo").value;
+          persistCoverwallText("readingLogCoverwallFrom", coverwallFrom);
+          persistCoverwallText("readingLogCoverwallTo", coverwallTo);
+          loadCoverwall(false).catch((e) => showErr(e.message));
+        };
+      });
+      const maxEl = document.getElementById("coverwallMaxBooks");
+      if (maxEl) maxEl.onchange = () => {
+        coverwallMaxBooks = Math.max(0, Math.min(99, Math.round(Number(maxEl.value) || 0)));
+        persistCoverwallMaxBooks();
+        renderCoverwall();
+      };
+      ["coverwallMag", "coverwallW", "coverwallH"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.onchange = () => { persistCoverwallSize(); renderCoverwall(); };
+      });
+      const zoomEl = document.getElementById("coverwallViewZoom");
+      if (zoomEl) zoomEl.onchange = () => {
+        coverwallZoomPct = Math.max(2, Math.min(400, Math.round(Number(zoomEl.value) || 100)));
+        try { localStorage.setItem("readingLogCoverwallZoom", String(coverwallZoomPct)); } catch (e) {}
+        layoutCoverwallScale();
+      };
+      const saveBtn = document.getElementById("coverwallSaveBtn");
+      if (saveBtn) saveBtn.onclick = () => { saveCoverwallImage().catch((e) => showErr(e.message)); };
+      const fontEl = document.getElementById("coverwallFont");
+      if (fontEl) {
+        fontEl.addEventListener("focus", () => { if (typeof loadSystemFontsList === "function") loadSystemFontsList(); });
+        fontEl.onchange = () => {
+          coverwallFont = String(fontEl.value || "").trim() || "喜鹊聚珍体简体版";
+          try { localStorage.setItem("readingLogCoverwallFont", coverwallFont); } catch (e) {}
+          renderCoverwall();
+        };
+      }
+      bindPadPair("coverwallPad", coverwallPad, persistCoverwallPad, () => { if (viewMode === "coverwall") renderCoverwall(); });
+      bindCoverwallPaletteUi();
+    }
+    bindCoverwallTools();
+
+    function handlePosterViewWheel(ev, modeName, viewId, getZoom, setZoom, persistZoom, relayout) {
+      if (viewMode !== modeName) return false;
+      if (!ev.target || !ev.target.closest || !ev.target.closest("#" + viewId)) return false;
+      if (ev.target.closest(".report-tools, .coverwall-tools, .top, .tabs, input, select, textarea, button")) return false;
+      const dx = ev.deltaX || 0;
+      const dy = wheelDeltaY(ev);
+      if (ev.altKey) {
+        if (!dy && !dx) return false;
+        ev.preventDefault();
+        const cur = getZoom();
+        const next = stepViewZoomPct(cur, (dy || dx) < 0, (n) => Math.max(2, Math.min(400, Math.round(n))));
+        if (next === cur) return true;
+        setZoom(next);
+        persistZoom();
+        relayout();
+        return true;
+      }
+      return false;
+    }
+
 
     function refresh(doSync) {
       if (viewMode === "books") return loadBooks(doSync);
       if (viewMode === "receipt") return loadReceipt(doSync);
       if (viewMode === "tickets") return loadTickets(doSync);
+      if (viewMode === "coverwall") return loadCoverwall(doSync);
       if (viewMode === "report") return loadReport(doSync);
       if (viewMode === "track") return loadTrack(doSync);
       if (viewMode === "recent") return loadRecent(doSync);
@@ -21524,10 +24093,15 @@
         if (typeof shiftReportPoster === "function") shiftReportPoster(prevKey ? -1 : 1);
         return;
       }
+      if (viewMode === "coverwall") {
+        ev.preventDefault();
+        if (typeof shiftCoverwallMonth === "function") shiftCoverwallMonth(prevKey ? -1 : 1);
+        return;
+      }
       if (monthBusy) return;
       if (viewMode === "tickets" && !ticketsScrollOn) {
         ev.preventDefault();
-        shiftTicketsPage(prevKey ? -1 : 1);
+        shiftTicketsPage(prevKey ? 1 : -1);
         return;
       }
       if (viewMode === "recent") {
@@ -21717,7 +24291,7 @@
         if (!wheelPageConsumed && Math.abs(wheelPageAcc) >= WHEEL_PAGE_THRESHOLD) {
           wheelPageConsumed = true;
           ev.preventDefault();
-          shiftTicketsPage(wheelPageAcc > 0 ? 1 : -1);
+          shiftTicketsPage(wheelPageAcc > 0 ? -1 : 1);
           return true;
         }
         if (wheelPageConsumed) {
@@ -21984,6 +24558,8 @@
     })();
     document.addEventListener("wheel", (ev) => {
       if (viewMode === "receipt") return;
+      if (handlePosterViewWheel(ev, "report", "reportView", () => reportZoomPct, (n) => { reportZoomPct = n; const el = document.getElementById("reportViewZoom"); if (el) el.value = String(n); }, persistReportZoom, layoutReportScale)) return;
+      if (handlePosterViewWheel(ev, "coverwall", "coverwallView", () => coverwallZoomPct, (n) => { coverwallZoomPct = n; const el = document.getElementById("coverwallViewZoom"); if (el) el.value = String(n); }, () => { try { localStorage.setItem("readingLogCoverwallZoom", String(coverwallZoomPct)); } catch (e) {} }, layoutCoverwallScale)) return;
       if (handleTrackViewWheel(ev)) return;
       if (handleMonthViewWheel(ev)) return;
       if (handleBooksViewWheel(ev)) return;
@@ -22271,6 +24847,17 @@
     }
     document.getElementById("ticketsPeriodBtn").onclick = () => { setTicketsPeriod(!ticketsPeriodOn); };
     document.getElementById("ticketsScrollBtn").onclick = () => { setTicketsScroll(!ticketsScrollOn); };
+    {
+      const previewBtn = document.getElementById("ticketsPreviewBtn");
+      if (previewBtn) previewBtn.onclick = () => {
+        ticketsPreviewOn = !ticketsPreviewOn;
+        try { localStorage.setItem("readingLogTicketsPreview", ticketsPreviewOn ? "1" : "0"); } catch (e) {}
+        booksPanNeedsCenter = true;
+        booksPanAnchor = null;
+        paintTicketsChrome();
+        layoutBooksViewScale();
+      };
+    }
     document.getElementById("ticketsHideBtn").onclick = () => { setTicketsHide(!ticketsHideOn); };
     document.getElementById("ticketsSelectBtn").onclick = () => { setTicketsSelect(!ticketsSelectOn); };
     document.getElementById("ticketsPaletteBtn").onclick = (ev) => {
@@ -22306,7 +24893,7 @@
     document.getElementById("ticketsTools").addEventListener("click", (ev) => {
       const btn = ev.target.closest("button");
       if (!btn || !document.getElementById("ticketsTools").contains(btn)) return;
-      if (btn.id === "saveTicketsImg" || btn.id === "saveTicketsSingles" || btn.id === "saveTicketsStrip" || btn.id === "ticketsPeriodBtn" || btn.id === "ticketsScrollBtn" || btn.id === "ticketsHideBtn" || btn.id === "ticketsSelectBtn" || btn.id === "ticketsPaletteBtn") return;
+      if (btn.id === "saveTicketsImg" || btn.id === "saveTicketsSingles" || btn.id === "saveTicketsStrip" || btn.id === "ticketsPeriodBtn" || btn.id === "ticketsScrollBtn" || btn.id === "ticketsPreviewBtn" || btn.id === "ticketsHideBtn" || btn.id === "ticketsSelectBtn" || btn.id === "ticketsPaletteBtn") return;
       const sort = btn.getAttribute("data-tickets-sort");
       const order = btn.getAttribute("data-tickets-order");
       let changed = false;
@@ -22675,6 +25262,9 @@
       } catch (e) {}
     }
     let ticketsScrollOn = loadTicketsScrollPref();
+    let ticketsPreviewOn = (function () {
+      try { return localStorage.getItem("readingLogTicketsPreview") === "1"; } catch (e) { return false; }
+    })();
     let ticketsPageIndex = 0;
     let ticketsSelectOn = false;
     let ticketsSelected = new Set();
@@ -22990,6 +25580,87 @@
       if (swC) swC.style.background = canvas;
       if (swS) swS.style.background = stub;
       if (swI) swI.style.background = ink;
+      const btn = document.getElementById("ticketsPaletteBtn");
+      if (btn) {
+        btn.style.setProperty("--swatch-bg", stub);
+        btn.style.setProperty("--swatch-ink", ink);
+      }
+      paintSavedPaletteRow("ticketPaletteSaved", "readingLogTicketSavedPalettes", ticketStore.palette || TICKET_PALETTE_DEFAULT, "stub", "ink", (saved) => {
+        ticketStore.palette = Object.assign({}, TICKET_PALETTE_DEFAULT, saved);
+        persistTicketStore();
+        applyTicketPaletteCss();
+        syncTicketPaletteTargetUi();
+        if (viewMode === "tickets") renderTickets();
+      });
+    }
+    function centerTicketThumb() {
+      const bar = document.getElementById("ticketThumbs");
+      const current = bar && bar.querySelector(".ticket-thumb.on");
+      if (!bar || !current) return;
+      const centerCurrent = () => {
+        const barRect = bar.getBoundingClientRect();
+        const curRect = current.getBoundingClientRect();
+        if (!barRect.width || !curRect.width) return;
+        const delta = (curRect.left + curRect.width / 2) - (barRect.left + barRect.width / 2);
+        bar.scrollLeft += delta;
+      };
+      centerCurrent();
+      requestAnimationFrame(centerCurrent);
+      setTimeout(centerCurrent, 40);
+      setTimeout(centerCurrent, 160);
+    }
+    function paintTicketThumbs() {
+      const bar = document.getElementById("ticketThumbs");
+      if (!bar) return;
+      bar.innerHTML = "";
+      const show = viewMode === "tickets" && !ticketsScrollOn && ticketsPreviewOn;
+      if (!show) return;
+      const stub = cssColor(((ticketStore.palette || {}).stub) || TICKET_PALETTE_DEFAULT.stub);
+      bar.style.setProperty("--thumb-split", stub);
+      const books = ticketsVisibleBookList();
+      const idx = resolveTicketsPageIndex(books);
+      const visual = books.map((book, i) => ({ book: book, i: i })).reverse();
+      let prevMonth = "";
+      visual.forEach((item, vis) => {
+        const book = item.book;
+        const i = item.i;
+        const monthKey = bookPeriodMonthKey(book, booksChrome.ticketSort);
+        if (vis > 0 && monthKey && prevMonth && monthKey !== prevMonth) {
+          const split = document.createElement("i");
+          split.className = "ticket-thumb-split";
+          split.setAttribute("aria-hidden", "true");
+          bar.appendChild(split);
+        }
+        if (monthKey) prevMonth = monthKey;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ticket-thumb" + (i === idx ? " on" : "");
+        btn.title = String(book.title || "");
+        btn.dataset.bookId = String(book.id || "");
+        const wrap = document.createElement("div");
+        wrap.style.cssText = "width:36px;height:72px;overflow:hidden;position:relative;";
+        const tmp = document.createElement("div");
+        appendTicketItem(tmp, book);
+        const stub = tmp.querySelector(".ticket-stub");
+        if (stub) {
+          stub.style.width = "265px";
+          wrap.appendChild(stub);
+          const stubH = Math.max(1, stub.offsetHeight || 560);
+          const scale = Math.min(36 / 265, 72 / stubH);
+          stub.style.transform = "translateX(-1px) scale(" + scale + ")";
+          stub.style.transformOrigin = "top left";
+        }
+        btn.appendChild(wrap);
+        btn.onclick = () => {
+          ticketsPageIndex = i;
+          persistTicketsPageId(book.id);
+          booksPanNeedsCenter = true;
+          booksPanAnchor = null;
+          renderTickets();
+        };
+        bar.appendChild(btn);
+      });
+      centerTicketThumb();
     }
     function paintTicketsChrome() {
       document.querySelectorAll("#ticketsTools [data-tickets-sort]").forEach((btn) => {
@@ -23035,6 +25706,14 @@
       document.body.classList.toggle("tickets-hide-on", !!ticketsHideOn && viewMode === "tickets");
       document.body.classList.toggle("tickets-period-on", !!ticketsPeriodOn && viewMode === "tickets");
       document.body.classList.toggle("tickets-scroll-off", !ticketsScrollOn && viewMode === "tickets");
+      const previewBtn = document.getElementById("ticketsPreviewBtn");
+      if (previewBtn) {
+        previewBtn.hidden = !!ticketsScrollOn || viewMode !== "tickets";
+        previewBtn.classList.toggle("on", !!ticketsPreviewOn && !ticketsScrollOn);
+        previewBtn.setAttribute("aria-pressed", ticketsPreviewOn && !ticketsScrollOn ? "true" : "false");
+      }
+      document.body.classList.toggle("tickets-preview-on", !!ticketsPreviewOn && !ticketsScrollOn && viewMode === "tickets");
+      if (typeof paintTicketThumbs === "function") paintTicketThumbs();
       const zoom = document.getElementById("ticketsViewZoom");
       if (zoom) zoom.value = String(ticketsViewZoomPct);
       const search = document.getElementById("ticketsSearch");
@@ -24009,6 +26688,7 @@
         books.forEach((book) => appendTicketItem(box, book));
       }
       requestAnimationFrame(() => syncTicketNotchMasks(box));
+      paintTicketThumbs();
       finishScroll();
     }
     function exportableTicketStubs(selectedOnly) {
@@ -25041,12 +27721,14 @@
       ["tkHVal", "tkSVal", "tkVVal"].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.addEventListener("change", () => {
+        const applyNum = () => {
           document.getElementById("tkHSlide").value = document.getElementById("tkHVal").value;
           document.getElementById("tkSSlide").value = document.getElementById("tkSVal").value;
           document.getElementById("tkVSlide").value = document.getElementById("tkVVal").value;
           applyTicketPaletteFromSliders();
-        });
+        };
+        el.addEventListener("input", applyNum);
+        el.addEventListener("change", applyNum);
       });
       const hex = document.getElementById("tkHexVal");
       if (hex) {
@@ -25064,6 +27746,13 @@
           persistTicketStore();
           applyTicketPaletteCss();
           syncTicketPaletteTargetUi();
+        };
+      }
+      const savePal = document.getElementById("ticketPaletteSave");
+      if (savePal) {
+        savePal.onclick = () => {
+          saveCurrentPalette("readingLogTicketSavedPalettes", ticketStore.palette || TICKET_PALETTE_DEFAULT);
+          applyTicketPaletteCss();
         };
       }
       document.addEventListener("mousedown", (ev) => {
@@ -25108,6 +27797,7 @@
       if (typeof paintOrientPick === "function") paintOrientPick();
       refresh(false).catch((e) => showErr(e.message));
     };
+    document.getElementById("tabCoverwall").onclick = () => { setMode("coverwall"); refresh(false).catch((e) => showErr(e.message)); };
     document.getElementById("tabReport").onclick = () => { setMode("report"); refresh(false).catch((e) => showErr(e.message)); };
     document.getElementById("tabBooks").onclick = () => { setMode("books"); refresh(false).catch((e) => showErr(e.message)); };
     document.getElementById("tabTickets").onclick = () => { setMode("tickets"); refresh(false).catch((e) => showErr(e.message)); };
@@ -25290,6 +27980,44 @@
       loadSystemFontsList();
     };
     document.getElementById("closeSettings").onclick = closeSettingsPanel;
+    const APP_VERSION = "0.5.0";
+    function parseAppVersion(tag) {
+      const m = String(tag || "").trim().replace(/^v/i, "").match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+      if (!m) return null;
+      return [Number(m[1]) || 0, Number(m[2]) || 0, Number(m[3]) || 0];
+    }
+    function versionIsNewer(latest, current) {
+      for (let i = 0; i < 3; i++) {
+        if (latest[i] > current[i]) return true;
+        if (latest[i] < current[i]) return false;
+      }
+      return false;
+    }
+    const checkUpdateBtn = document.getElementById("checkUpdateBtn");
+    if (checkUpdateBtn) {
+      checkUpdateBtn.onclick = async () => {
+        const resultEl = document.getElementById("checkUpdateResult");
+        if (resultEl) resultEl.textContent = "检查中…";
+        try {
+          const res = await fetch(withClientDevice("/api/update"));
+          const json = await res.json().catch(() => ({}));
+          const latest = parseAppVersion(json && json.tag);
+          const current = parseAppVersion(APP_VERSION);
+          if (!res.ok || !json || json.ok === false || !latest || !current) {
+            if (resultEl) resultEl.textContent = "检查失败";
+            return;
+          }
+          if (versionIsNewer(latest, current)) {
+            const name = String(json.tag || "").trim();
+            if (resultEl) resultEl.textContent = "发现新版本 " + (name.charAt(0).toLowerCase() === "v" ? name : "v" + name);
+          } else if (resultEl) {
+            resultEl.textContent = "没有新版本";
+          }
+        } catch (e) {
+          if (resultEl) resultEl.textContent = "检查失败";
+        }
+      };
+    }
     let readingLog = { entries: [], books: [] };
     let readingLogEditing = null;
     let readingLogFocusId = null;

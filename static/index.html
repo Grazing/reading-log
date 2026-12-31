@@ -21391,6 +21391,46 @@
       persistLastView();
       await loadReport(false);
     }
+    function coverStrokeSpec(img) {
+      const shadow = String(getComputedStyle(img).boxShadow || "");
+      const match = shadow.match(/(rgba?\([^)]+\)|#[0-9a-fA-F]{3,8})\s+0px\s+0px\s+0px\s+([\d.]+)px/);
+      if (!match) return null;
+      return { color: match[1], width: Number(match[2]) || 0 };
+    }
+    function collectSaveCoverStrokes(clone) {
+      if (!clone) return [];
+      return Array.from(clone.querySelectorAll(".report-poster-inner .rp-cover img, .cw-covers img")).map((img) => {
+        const spec = coverStrokeSpec(img);
+        img.style.boxShadow = "none";
+        return { img: img, spec: spec };
+      });
+    }
+    function paintSaveCoverStrokes(canvas, clone, strokes, mag) {
+      if (!canvas || !clone || !strokes || !strokes.length) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      const origin = clone.getBoundingClientRect();
+      const sx = canvas.width / Math.max(1, origin.width);
+      const sy = canvas.height / Math.max(1, origin.height);
+      const scale = (sx + sy) / 2;
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      strokes.forEach((item) => {
+        const spec = item && item.spec;
+        const img = item && item.img;
+        if (!spec || !img || !(spec.width > 0)) return;
+        const box = img.getBoundingClientRect();
+        const x = (box.left - origin.left) * sx;
+        const y = (box.top - origin.top) * sy;
+        const w = box.width * sx;
+        const h = box.height * sy;
+        const lw = Math.max(0.4, spec.width * scale);
+        ctx.strokeStyle = spec.color;
+        ctx.lineWidth = lw;
+        ctx.strokeRect(x - lw / 2, y - lw / 2, w + lw, h + lw);
+      });
+      ctx.restore();
+    }
     async function savePosterImage(poster, size, name, bg) {
       await ensureHtml2Canvas();
       if (!poster) throw new Error("没有可保存的海报");
@@ -21414,6 +21454,7 @@
           img.onerror = resolve;
         })));
         applyReportExcerptWrap(clone);
+        const coverStrokes = collectSaveCoverStrokes(clone);
         canvas = await html2canvas(clone, {
           scale: size.mag,
           width: size.w,
@@ -21428,6 +21469,7 @@
           x: 0,
           y: 0
         });
+        paintSaveCoverStrokes(canvas, clone, coverStrokes, size.mag);
       } finally {
         if (host.parentNode) host.parentNode.removeChild(host);
       }
@@ -22242,11 +22284,11 @@
         '<div class="cw-readwall" id="coverwallReadWallEdit" contenteditable="true" spellcheck="false">' + escapeHtml(coverwallReadWall) + "</div></div></div>" +
         '<div class="cw-stats">' +
           '<div><div class="cw-stat-n">' + readDays + '</div><div class="cw-stat-l">阅读日</div></div>' +
-          '<div><div class="cw-stat-n is-hot">' + (Math.round(avgHours * 10) / 10).toFixed(1) + '</div><div class="cw-stat-l">日均阅读时长</div></div>' +
+          '<div><div class="cw-stat-n is-hot">' + (Math.round(avgHours * 10) / 10).toFixed(1) + '</div><div class="cw-stat-l">小时·日均阅读</div></div>' +
           '<div><div class="cw-stat-n">' + finished + '</div><div class="cw-stat-l">读完</div></div>' +
           '<div><div class="cw-stat-n is-hot">' + unfinished + '</div><div class="cw-stat-l">未完待续</div></div>' +
           '<div><div class="cw-stat-n">' + coverwallNotes + '</div><div class="cw-stat-l">划线与想法</div></div>' +
-          '<div><div class="cw-stat-n is-hot">' + wordsWan + '</div><div class="cw-stat-l">阅读字数</div></div>' +
+          '<div><div class="cw-stat-n is-hot">' + wordsWan + '</div><div class="cw-stat-l">万字·阅读字数</div></div>' +
         "</div>" + chartHtml +
         '<div class="cw-months">' + monthRows.map((r) => r.html).join("") + "</div>" +
         "</div></article></div>";
